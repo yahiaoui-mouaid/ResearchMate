@@ -1,0 +1,6 @@
+{
+  "name": "ResearchMate",
+  "description": "An editorial scholarly research workbench for formulating inquiries, discovering peer-reviewed literature, comparing papers side-by-side, and authoring comprehensive research reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
