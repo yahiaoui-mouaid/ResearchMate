@@ -1,0 +1,369 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paper Analysis — ResearchMate</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b4ca5eee7c6d5a92===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ocean-atlas': '#0D2C54',
+        'ocean-atlas-hover': '#133058',
+        'ocean-atlas-active': '#1B3B6B',
+        'brass-astrolabe': '#CCAC59',
+        'brass-astrolabe-soft': '#FFEFD0',
+        'faded-velvet': '#C49B9F',
+        'faded-velvet-soft': '#FFECED',
+        'parchment': '#EAE1D0',
+        'walnut-desk': '#5C4033',
+        'ivory': '#FAF8F2',
+        'white': '#FFFFFF',
+        'ink': '#292923',
+        'muted': '#645E51',
+        'border-warm': '#D8D0C1',
+        'primary': '#0D2C54',
+        'on-primary': '#FFFFFF',
+        'secondary': '#5C4033',
+        'on-secondary': '#FFFFFF',
+        'surface': '#EAE1D0',
+        'on-surface': '#292923',
+        'surface-container-low': '#FAF8F2',
+        'surface-container': '#FFFFFF',
+        'on-surface-variant': '#645E51',
+        'outline': '#D8D0C1',
+        'accent': '#CCAC59',
+        'success': '#2E5A44',
+        'success-container': '#E5EFE9',
+        'on-success-container': '#1A3829',
+        'warning': '#745B0D',
+        'warning-container': '#FFEFD0',
+        'on-warning-container': '#3E2E00',
+        'error': '#93000A',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'control': '6px',
+        'DEFAULT': '8px',
+        'card': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'space-1': '4px',
+        'space-2': '8px',
+        'space-3': '12px',
+        'space-4': '16px',
+        'space-6': '24px',
+        'space-8': '32px',
+        'space-12': '48px',
+        'space-16': '64px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden flex items-center justify-between px-space-4 py-space-3 bg-primary text-on-primary border-b border-brass-astrolabe/25">
+      <div class="flex items-center gap-space-3">
+        <div class="bg-ivory rounded-control p-space-1 flex items-center justify-center">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcusqFtstB6HrpFL9y65zCgzsGXABmnZIgm0LZpuaKIZoyAxJTDq9sh9Upl-dhVVM00WnM2eizPItmW4urbF3R3Nxkys4lfu54nNXM8uX0j3OCP7EZu2xq8qbZnfvn0Lto_aFb6i9toghkayrKMhHvrbfOOSXClX_PZ6DbL8S5xPrqg5xI89EQ1ZvDIr4PvAUN6AaircyuGxMLS53IUI7tUDSw6cmGNAG3tKqgVzWcrkHwiqv-Kep5K4E" alt="ResearchMate" class="h-8 w-8 object-contain" data-stitch-original-src="e5c1bd7359f5c0b2===../../uploads/researchmate-95d703.png">
+        </div>
+        <span class="font-headline text-headline-sm text-on-primary" data-design-text-token="headline-sm">ResearchMate</span>
+      </div>
+      <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" class="inline-flex items-center justify-center w-10 h-10 rounded-control text-on-primary hover:bg-ocean-atlas-hover">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+      </button>
+    </header>
+
+    <!-- Fixed Ocean Atlas Sidebar -->
+    <aside id="sidebar-nav" aria-label="Primary Navigation" class="hidden lg:flex lg:w-[260px] lg:shrink-0 bg-primary text-on-primary min-h-screen flex-col justify-between border-r border-brass-astrolabe/20">
+      <div class="flex flex-col gap-space-6 p-space-6">
+        <div class="bg-ivory rounded-card p-space-4 border border-brass-astrolabe/35 flex items-center justify-center">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcusqFtstB6HrpFL9y65zCgzsGXABmnZIgm0LZpuaKIZoyAxJTDq9sh9Upl-dhVVM00WnM2eizPItmW4urbF3R3Nxkys4lfu54nNXM8uX0j3OCP7EZu2xq8qbZnfvn0Lto_aFb6i9toghkayrKMhHvrbfOOSXClX_PZ6DbL8S5xPrqg5xI89EQ1ZvDIr4PvAUN6AaircyuGxMLS53IUI7tUDSw6cmGNAG3tKqgVzWcrkHwiqv-Kep5K4E" alt="ResearchMate logo" class="w-36 h-auto object-contain" data-stitch-original-src="e5c1bd7359f5c0b2===../../uploads/researchmate-95d703.png">
+        </div>
+
+        <nav class="flex flex-col gap-space-1" aria-label="Main workspace sections">
+          <a href="../overview/ResearchMateDashboard.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="../new-research/NewResearch.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit_document</span>
+            <span data-design-text-token="label-lg">New Research</span>
+          </a>
+          <a href="../library/MyLibrary.html" aria-current="page" class="relative flex items-center gap-space-3 px-space-3 py-space-3 rounded-control bg-ocean-atlas-active text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="absolute left-0 top-space-2 bottom-space-2 w-1 rounded-r-sm bg-brass-astrolabe" aria-hidden="true"></span>
+            <span class="material-symbols-outlined text-[20px] text-brass-astrolabe" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-lg">My Library</span>
+          </a>
+          <a href="../compare/ComparePapers.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
+            <span data-design-text-token="label-lg">Compare Papers</span>
+          </a>
+          <a href="../reports/ResearchReports.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">Research Reports</span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-space-6 pt-space-4 border-t border-brass-astrolabe/25 flex items-center justify-between gap-space-3">
+        <div class="flex items-center gap-space-3 min-w-0">
+          <div class="w-9 h-9 rounded-full bg-ocean-atlas-active border border-brass-astrolabe/45 flex items-center justify-center shrink-0">
+            <span class="font-label text-label-md text-brass-astrolabe" data-design-text-token="label-md">CL</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-lg text-on-primary truncate" data-design-text-token="label-lg">Dr. Clara Lindqvist</span>
+            <span class="font-mono text-mono-sm text-on-primary/70 truncate" data-design-text-token="mono-sm">Oxford Humanities</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Account controls" class="inline-flex items-center justify-center w-8 h-8 rounded-control text-on-primary/75 hover:text-on-primary hover:bg-ocean-atlas-hover shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">unfold_more</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Paper Analysis Workspace -->
+    <main class="flex-1 min-w-0 bg-surface">
+      <div class="max-w-6xl mx-auto px-space-6 lg:px-space-12 py-space-8 lg:py-space-12 flex flex-col gap-space-8">
+
+        <!-- Breadcrumb & Paper Header -->
+        <header class="flex flex-col gap-space-4 pb-space-6 border-b border-brass-astrolabe/40">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-space-2 font-label text-label-md text-on-surface-variant">
+            <a href="../library/MyLibrary.html" class="hover:text-primary">My Library</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-primary">Paper Analysis</span>
+          </nav>
+
+          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-space-4">
+            <div class="flex flex-col gap-space-2 max-w-3xl">
+              <h1 class="font-headline text-headline-lg text-primary text-balance" data-design-text-token="headline-lg">
+                Calibrated Selective Prediction in Clinical Triage Models
+              </h1>
+              <div class="flex flex-wrap items-center gap-space-3 font-mono text-mono-md text-walnut-desk">
+                <span data-design-text-token="mono-md">M. Okafor, E. Lindqvist</span>
+                <span aria-hidden="true">•</span>
+                <span data-design-text-token="mono-md">ACL Findings (2026)</span>
+                <span aria-hidden="true">•</span>
+                <a href="https://doi.org/10.18653/v1/2026.acl-findings.142" target="_blank" rel="noopener noreferrer" class="underline hover:text-primary" data-design-text-token="mono-md">DOI: 10.18653/v1/2026.acl-findings.142</a>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-space-2 shrink-0">
+              <button id="generate-summary-btn" type="button" class="inline-flex items-center gap-space-2 px-space-4 py-space-2 rounded-control bg-primary text-on-primary font-label text-label-md hover:bg-ocean-atlas-hover">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-md">Generate Summary</span>
+              </button>
+              <button id="save-analysis-btn" type="button" class="inline-flex items-center gap-space-2 px-space-4 py-space-2 rounded-control bg-surface-container-low border border-primary/30 text-primary font-label text-label-md hover:border-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bookmark_add</span>
+                <span data-design-text-token="label-md">Save Analysis</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-space-2 px-space-4 py-space-2 rounded-control bg-surface-container-low border border-outline text-primary font-label text-label-md hover:border-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>
+                <span data-design-text-token="label-md">Export PDF</span>
+              </button>
+              <a href="../compare/ComparePapers.html" class="inline-flex items-center gap-space-2 px-space-4 py-space-2 rounded-control bg-surface-container-low border border-outline text-primary font-label text-label-md hover:border-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">compare_arrows</span>
+                <span data-design-text-token="label-md">Compare</span>
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <!-- Dual-Provenance Analysis Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-8 items-start">
+
+          <!-- Left Column: Extracted Directly from Paper (White Surface) -->
+          <section aria-labelledby="source-extracted-heading" class="lg:col-span-5 bg-surface-container border border-outline rounded-card p-space-6 flex flex-col gap-space-6">
+            <div class="flex items-center justify-between gap-space-2 pb-space-3 border-b border-outline">
+              <h2 id="source-extracted-heading" class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Extracted from Source</h2>
+              <span class="px-space-3 py-space-1 rounded-full bg-surface-container-low border border-outline font-label text-label-sm text-walnut-desk" data-design-text-token="label-sm">Verbatim Source</span>
+            </div>
+
+            <!-- Abstract -->
+            <div class="flex flex-col gap-space-2">
+              <h3 class="font-label text-label-lg text-primary" data-design-text-token="label-lg">Abstract</h3>
+              <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                Clinical language models frequently exhibit overconfidence when encountering rare symptom presentations or out-of-distribution hospital notes. We introduce a calibrated selective prediction framework combining post-hoc temperature scaling with semantic entropy thresholds. Evaluated on MIMIC-IV and MedQA-Clin, our approach achieves 94.8% selective accuracy while safely abstaining on 18% of ambiguous cases.
+              </p>
+            </div>
+
+            <!-- References -->
+            <div class="flex flex-col gap-space-3 pt-space-4 border-t border-outline">
+              <h3 class="font-label text-label-lg text-primary" data-design-text-token="label-lg">Key References (3 of 36)</h3>
+              <ol class="flex flex-col gap-space-3 font-body text-body-md text-on-surface-variant list-decimal pl-space-4">
+                <li>Kuhn, L., Gal, Y., &amp; Farquhar, S. (2023). Semantic Uncertainty: Linguistic Invariances for Uncertainty Estimation in Natural Language Generation. <span class="font-mono text-mono-sm text-walnut-desk">ICLR</span>.</li>
+                <li>Vance, R., Chen, T., &amp; Patel, S. (2025). Evaluating Epistemic Uncertainty Under Hospital Cohort Shift. <span class="font-mono text-mono-sm text-walnut-desk">Nature Digital Medicine</span>.</li>
+                <li>Haddad, S., &amp; Takahashi, K. (2024). Conformal Prediction Bounds for Automated Radiology Reporting. <span class="font-mono text-mono-sm text-walnut-desk">ACM FAccT</span>.</li>
+              </ol>
+            </div>
+          </section>
+
+          <!-- Right Column: AI-Generated Synthesis (Ivory Surface + Brass Keyline) -->
+          <section aria-labelledby="ai-synthesis-heading" class="lg:col-span-7 bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col gap-space-6">
+            <div class="flex flex-wrap items-center justify-between gap-space-2 pb-space-3 border-b border-brass-astrolabe/45">
+              <h2 id="ai-synthesis-heading" class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">AI-Generated Analysis</h2>
+              <span class="px-space-3 py-space-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">AI Synthesis — Verify Claims</span>
+            </div>
+
+            <!-- AI-Generated Summary (Visually Distinct Callout) -->
+            <div class="p-space-4 rounded-card bg-surface-container border border-brass-astrolabe/60 flex flex-col gap-space-2">
+              <div class="flex items-center gap-space-2">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">auto_awesome</span>
+                <h3 class="font-title text-title-md text-primary" data-design-text-token="title-md">AI-Generated Summary</h3>
+              </div>
+              <p id="ai-summary-body" class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                By pairing semantic entropy clustering with temperature-scaled logits, this study allows clinical triage LLMs to defer uncertain cases to physicians, cutting high-confidence diagnostic errors by 42%.
+              </p>
+            </div>
+
+            <!-- Research Problem & Proposed Methodology -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-space-6 pt-space-4 border-t border-outline">
+              <div class="flex flex-col gap-space-2">
+                <h3 class="font-title text-title-md text-primary" data-design-text-token="title-md">Research Problem</h3>
+                <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                  Standard clinical LLMs produce fluent but overconfident triage recommendations when presented with rare comorbidities or unfamiliar hospital abbreviations.
+                </p>
+              </div>
+              <div class="flex flex-col gap-space-2">
+                <h3 class="font-title text-title-md text-primary" data-design-text-token="title-md">Proposed Methodology</h3>
+                <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                  Applies post-hoc temperature scaling alongside bidirectional entailment clustering to compute semantic entropy for selective abstention.
+                </p>
+              </div>
+            </div>
+
+            <!-- Dataset Used & Main Results -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-space-6 pt-space-4 border-t border-outline">
+              <div class="flex flex-col gap-space-2">
+                <h3 class="font-title text-title-md text-primary" data-design-text-token="title-md">Dataset Used</h3>
+                <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                  <span class="font-mono text-mono-md text-walnut-desk">MIMIC-IV</span> (42,000 triage notes) and <span class="font-mono text-mono-md text-walnut-desk">MedQA-Clin</span> (12,723 clinical vignettes).
+                </p>
+              </div>
+              <div class="flex flex-col gap-space-2">
+                <h3 class="font-title text-title-md text-primary" data-design-text-token="title-md">Main Results</h3>
+                <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                  Achieves <span class="font-mono text-mono-md text-walnut-desk tabular-nums">94.8%</span> selective accuracy, <span class="font-mono text-mono-md text-walnut-desk tabular-nums">0.031</span> ECE, and <span class="font-mono text-mono-md text-walnut-desk tabular-nums">18%</span> safe abstention rate.
+                </p>
+              </div>
+            </div>
+
+            <!-- Limitations & Key Contributions -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-space-6 pt-space-4 border-t border-outline">
+              <div class="flex flex-col gap-space-2">
+                <h3 class="font-title text-title-md text-primary" data-design-text-token="title-md">Limitations</h3>
+                <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                  Requires 5–10 stochastic forward passes per note, increasing inference latency; evaluated only on English-language EHR records.
+                </p>
+              </div>
+              <div class="flex flex-col gap-space-2">
+                <h3 class="font-title text-title-md text-primary" data-design-text-token="title-md">Key Contributions</h3>
+                <ul class="flex flex-col gap-space-1 font-body text-body-md text-on-surface list-disc pl-space-4">
+                  <li>Clinical semantic entropy abstention rule for triage LLMs.</li>
+                  <li>42% reduction in high-confidence misdiagnoses under shift.</li>
+                </ul>
+              </div>
+            </div>
+
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var menuBtn = document.getElementById('mobile-menu-btn');
+      var sidebar = document.getElementById('sidebar-nav');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          var isHidden = sidebar.classList.contains('hidden');
+          sidebar.classList.toggle('hidden', !isHidden);
+          sidebar.classList.toggle('flex', isHidden);
+          menuBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        });
+      }
+
+      var genBtn = document.getElementById('generate-summary-btn');
+      if (genBtn) {
+        genBtn.addEventListener('click', function () {
+          genBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span><span data-design-text-token="label-md">Summary Updated</span>';
+        });
+      }
+
+      var saveBtn = document.getElementById('save-analysis-btn');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          saveBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">bookmark_added</span><span data-design-text-token="label-md">Analysis Saved</span>';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,560 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview — ResearchMate</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b4ca5eee7c6d5a92===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ocean-atlas': '#0D2C54',
+        'ocean-atlas-hover': '#133058',
+        'ocean-atlas-active': '#1B3B6B',
+        'brass-astrolabe': '#CCAC59',
+        'brass-astrolabe-soft': '#FFEFD0',
+        'faded-velvet': '#C49B9F',
+        'faded-velvet-soft': '#FFECED',
+        'parchment': '#EAE1D0',
+        'walnut-desk': '#5C4033',
+        'ivory': '#FAF8F2',
+        'white': '#FFFFFF',
+        'ink': '#292923',
+        'muted': '#645E51',
+        'border-warm': '#D8D0C1',
+        'primary': '#0D2C54',
+        'on-primary': '#FFFFFF',
+        'secondary': '#5C4033',
+        'on-secondary': '#FFFFFF',
+        'surface': '#EAE1D0',
+        'on-surface': '#292923',
+        'surface-container-low': '#FAF8F2',
+        'surface-container': '#FFFFFF',
+        'on-surface-variant': '#645E51',
+        'outline': '#D8D0C1',
+        'accent': '#CCAC59',
+        'success': '#2E5A44',
+        'success-container': '#E5EFE9',
+        'on-success-container': '#1A3829',
+        'warning': '#745B0D',
+        'warning-container': '#FFEFD0',
+        'on-warning-container': '#3E2E00',
+        'error': '#93000A',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'control': '6px',
+        'DEFAULT': '8px',
+        'card': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'space-1': '4px',
+        'space-2': '8px',
+        'space-3': '12px',
+        'space-4': '16px',
+        'space-6': '24px',
+        'space-8': '32px',
+        'space-12': '48px',
+        'space-16': '64px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Top Header (< lg) -->
+    <header class="lg:hidden flex items-center justify-between px-space-4 py-space-3 bg-primary text-on-primary border-b border-brass-astrolabe/25">
+      <div class="flex items-center gap-space-3">
+        <div class="bg-ivory rounded-control p-space-1 flex items-center justify-center">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcusqFtstB6HrpFL9y65zCgzsGXABmnZIgm0LZpuaKIZoyAxJTDq9sh9Upl-dhVVM00WnM2eizPItmW4urbF3R3Nxkys4lfu54nNXM8uX0j3OCP7EZu2xq8qbZnfvn0Lto_aFb6i9toghkayrKMhHvrbfOOSXClX_PZ6DbL8S5xPrqg5xI89EQ1ZvDIr4PvAUN6AaircyuGxMLS53IUI7tUDSw6cmGNAG3tKqgVzWcrkHwiqv-Kep5K4E" alt="ResearchMate" class="h-8 w-8 object-contain" data-stitch-original-src="e5c1bd7359f5c0b2===../../uploads/researchmate-95d703.png">
+        </div>
+        <span class="font-headline text-headline-sm text-on-primary" data-design-text-token="headline-sm">ResearchMate</span>
+      </div>
+      <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" class="inline-flex items-center justify-center w-10 h-10 rounded-control text-on-primary hover:bg-ocean-atlas-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+      </button>
+    </header>
+
+    <!-- Fixed Ocean Atlas Sidebar -->
+    <aside id="sidebar-nav" aria-label="Primary Navigation" class="hidden lg:flex lg:w-[260px] lg:shrink-0 bg-primary text-on-primary min-h-screen flex-col justify-between border-r border-brass-astrolabe/20">
+      <div class="flex flex-col gap-space-6 p-space-6">
+        <!-- Brand Logo Plaque (Ivory background per Brand Guidelines) -->
+        <div class="bg-ivory rounded-card p-space-4 border border-brass-astrolabe/35 flex items-center justify-center">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcusqFtstB6HrpFL9y65zCgzsGXABmnZIgm0LZpuaKIZoyAxJTDq9sh9Upl-dhVVM00WnM2eizPItmW4urbF3R3Nxkys4lfu54nNXM8uX0j3OCP7EZu2xq8qbZnfvn0Lto_aFb6i9toghkayrKMhHvrbfOOSXClX_PZ6DbL8S5xPrqg5xI89EQ1ZvDIr4PvAUN6AaircyuGxMLS53IUI7tUDSw6cmGNAG3tKqgVzWcrkHwiqv-Kep5K4E" alt="ResearchMate logo" class="w-36 h-auto object-contain" data-stitch-original-src="e5c1bd7359f5c0b2===../../uploads/researchmate-95d703.png">
+        </div>
+
+        <!-- Primary Navigation Links -->
+        <nav class="flex flex-col gap-space-1" aria-label="Main workspace sections">
+          <a href="ResearchMateDashboard.html" aria-current="page" class="relative flex items-center gap-space-3 px-space-3 py-space-3 rounded-control bg-ocean-atlas-active text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+            <span class="absolute left-0 top-space-2 bottom-space-2 w-1 rounded-r-sm bg-brass-astrolabe" aria-hidden="true"></span>
+            <span class="material-symbols-outlined text-[20px] text-brass-astrolabe" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Dashboard</span>
+          </a>
+
+          <a href="../new-research/NewResearch.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit_document</span>
+            <span data-design-text-token="label-lg">New Research</span>
+          </a>
+
+          <a href="../library/MyLibrary.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-lg">Saved Papers</span>
+          </a>
+
+          <a href="../compare/ComparePapers.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
+            <span data-design-text-token="label-lg">Compare Papers</span>
+          </a>
+
+          <a href="../reports/ResearchReports.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">Reports</span>
+          </a>
+
+          <a href="../settings/Settings.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- User Profile & Account Controls -->
+      <div class="p-space-6 pt-space-4 border-t border-brass-astrolabe/25 flex items-center justify-between gap-space-3">
+        <div class="flex items-center gap-space-3 min-w-0">
+          <div class="w-9 h-9 rounded-full bg-ocean-atlas-active border border-brass-astrolabe/45 flex items-center justify-center shrink-0">
+            <span class="font-label text-label-md text-brass-astrolabe" data-design-text-token="label-md">CL</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-lg text-on-primary truncate" data-design-text-token="label-lg">Dr. Clara Lindqvist</span>
+            <span class="font-mono text-mono-sm text-on-primary/70 truncate" data-design-text-token="mono-sm">Oxford Humanities</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Account controls" class="inline-flex items-center justify-center w-8 h-8 rounded-control text-on-primary/75 hover:text-on-primary hover:bg-ocean-atlas-hover transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">unfold_more</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Parchment Dashboard Workspace -->
+    <main class="flex-1 min-w-0 bg-surface">
+      <div class="max-w-6xl mx-auto px-space-6 lg:px-space-12 py-space-8 lg:py-space-12 flex flex-col gap-space-8">
+
+        <!-- Welcome Section -->
+        <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-space-4 pb-space-6 border-b border-brass-astrolabe/40">
+          <div class="flex flex-col gap-space-2">
+            <h1 class="font-headline text-headline-lg text-primary text-balance" data-design-text-token="headline-lg">
+              Welcome back, Researcher!
+            </h1>
+            <p class="font-body text-body-lg text-walnut-desk text-pretty" data-design-text-token="body-lg">
+              From Research Papers to Research Insights.
+            </p>
+          </div>
+
+          <!-- COMPONENT: button-with-icon -->
+          <a href="../new-research/NewResearch.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-space-2 px-space-4 py-space-3 rounded-control bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-ocean-atlas-hover active:bg-ocean-atlas-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe focus-visible:ring-offset-2 focus-visible:ring-offset-surface shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Start New Research</span>
+          </a>
+        </header>
+
+        <!-- Research Statistics -->
+        <section aria-labelledby="stats-heading" class="flex flex-col gap-space-4">
+          <h2 id="stats-heading" class="sr-only">Research Statistics</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-space-6 items-stretch">
+
+            <!-- Stat 1: Total Papers Analyzed -->
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col justify-between gap-space-3">
+              <header class="flex items-center justify-between gap-space-2">
+                <h3 class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Total Papers Analyzed</h3>
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">menu_book</span>
+              </header>
+              <div class="flex items-center justify-between gap-space-2">
+                <p class="font-headline text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">148</p>
+                <span class="font-mono text-mono-sm text-walnut-desk tabular-nums" data-design-text-token="mono-sm">+12 this month</span>
+              </div>
+            </article>
+
+            <!-- Stat 2: Research Projects -->
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col justify-between gap-space-3">
+              <header class="flex items-center justify-between gap-space-2">
+                <h3 class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Research Projects</h3>
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">folder_open</span>
+              </header>
+              <div class="flex items-center justify-between gap-space-2">
+                <p class="font-headline text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">4</p>
+                <span class="font-mono text-mono-sm text-walnut-desk tabular-nums" data-design-text-token="mono-sm">2 in synthesis</span>
+              </div>
+            </article>
+
+            <!-- Stat 3: Reports Generated -->
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col justify-between gap-space-3">
+              <header class="flex items-center justify-between gap-space-2">
+                <h3 class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Reports Generated</h3>
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">article</span>
+              </header>
+              <div class="flex items-center justify-between gap-space-2">
+                <p class="font-headline text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">19</p>
+                <span class="font-mono text-mono-sm text-walnut-desk tabular-nums" data-design-text-token="mono-sm">Last: 2 days ago</span>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- Recent Research Projects -->
+        <section aria-labelledby="recent-research-heading" class="flex flex-col gap-space-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-3">
+            <h2 id="recent-research-heading" class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">
+              Recent Research
+            </h2>
+            <div class="inline-flex items-center gap-space-1 bg-surface-container-low border border-outline rounded-control p-space-1 self-start sm:self-auto" role="tablist" aria-label="Filter projects">
+              <button type="button" role="tab" aria-selected="true" data-project-filter="active" class="project-filter-btn px-space-3 py-space-1 rounded-sm bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+                <span data-design-text-token="label-md">Active (3)</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-project-filter="archived" class="project-filter-btn px-space-3 py-space-1 rounded-sm text-on-surface-variant hover:text-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+                <span data-design-text-token="label-md">Archived (0)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Projects Grid -->
+          <div id="projects-active-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-space-6 items-stretch">
+
+            <!-- Project 1 -->
+            <!-- COMPONENT: card-interactive -->
+            <a href="../discovery/ResearchDiscovery.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col justify-between gap-space-4 transition-colors duration-state-change ease-state-change hover:bg-surface-container hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+              <header class="flex flex-col gap-space-2">
+                <div class="flex items-center justify-between gap-space-2">
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Dec 31, 2026</span>
+                  <span class="inline-flex items-center px-space-2 py-space-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Active Synthesis</span>
+                </div>
+                <h3 class="font-title text-title-md text-primary text-balance" data-design-text-token="title-md">
+                  Epistemic Uncertainty in Clinical Language Models
+                </h3>
+              </header>
+              <footer class="pt-space-3 border-t border-outline flex items-center justify-between gap-space-2">
+                <span class="font-mono text-mono-md text-walnut-desk tabular-nums" data-design-text-token="mono-md">32 papers</span>
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">arrow_forward</span>
+              </footer>
+            </a>
+
+            <!-- Project 2 -->
+            <!-- COMPONENT: card-interactive -->
+            <a href="#project-archival" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col justify-between gap-space-4 transition-colors duration-state-change ease-state-change hover:bg-surface-container hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+              <header class="flex flex-col gap-space-2">
+                <div class="flex items-center justify-between gap-space-2">
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Dec 12, 2026</span>
+                  <span class="inline-flex items-center px-space-2 py-space-1 rounded-full bg-faded-velvet-soft text-primary font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Literature Review</span>
+                </div>
+                <h3 class="font-title text-title-md text-primary text-balance" data-design-text-token="title-md">
+                  Archival Digitization &amp; Historical OCR Benchmarks
+                </h3>
+              </header>
+              <footer class="pt-space-3 border-t border-outline flex items-center justify-between gap-space-2">
+                <span class="font-mono text-mono-md text-walnut-desk tabular-nums" data-design-text-token="mono-md">19 papers</span>
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">arrow_forward</span>
+              </footer>
+            </a>
+
+            <!-- Project 3 -->
+            <!-- COMPONENT: card-interactive -->
+            <a href="#project-causal" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col justify-between gap-space-4 transition-colors duration-state-change ease-state-change hover:bg-surface-container hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+              <header class="flex flex-col gap-space-2">
+                <div class="flex items-center justify-between gap-space-2">
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Nov 29, 2026</span>
+                  <span class="inline-flex items-center px-space-2 py-space-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Report Drafted</span>
+                </div>
+                <h3 class="font-title text-title-md text-primary text-balance" data-design-text-token="title-md">
+                  Causal Inference in Longitudinal Humanities Cohorts
+                </h3>
+              </header>
+              <footer class="pt-space-3 border-t border-outline flex items-center justify-between gap-space-2">
+                <span class="font-mono text-mono-md text-walnut-desk tabular-nums" data-design-text-token="mono-md">31 papers</span>
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">arrow_forward</span>
+              </footer>
+            </a>
+
+          </div>
+
+          <!-- Meaningful Empty State (shown when Archived tab is selected) -->
+          <div id="projects-archived-empty" hidden class="bg-surface-container-low border border-outline rounded-card p-space-8 flex flex-col items-center text-center gap-space-3">
+            <span class="material-symbols-outlined text-[28px] text-walnut-desk" aria-hidden="true">inventory_2</span>
+            <h3 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">No archived projects yet</h3>
+            <p class="font-body text-body-md text-on-surface-variant max-w-md text-pretty" data-design-text-token="body-md">
+              Completed research workspaces and finalized synthesis reports will be preserved here for future citation.
+            </p>
+          </div>
+        </section>
+
+        <!-- Recently Analyzed Papers -->
+        <section aria-labelledby="recent-papers-heading" class="flex flex-col gap-space-4">
+          <div class="flex items-center justify-between gap-space-4">
+            <h2 id="recent-papers-heading" class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">
+              Recently Analyzed Papers
+            </h2>
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-space-2 px-space-4 py-space-2 rounded-control bg-surface-container-low text-primary border border-primary/30 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-container hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe shrink-0">
+              <span data-design-text-token="label-lg">View All</span>
+            </button>
+          </div>
+
+          <!-- COMPONENT: table-standard -->
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface-container border border-outline rounded-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-container-low border-b border-outline">
+                    <th scope="col" class="py-space-3 px-space-4 font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Paper title</span>
+                    </th>
+                    <th scope="col" class="py-space-3 px-space-4 font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Authors</span>
+                    </th>
+                    <th scope="col" class="py-space-3 px-space-4 font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Year</span>
+                    </th>
+                    <th scope="col" class="py-space-3 px-space-4 font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Journal / Conference</span>
+                    </th>
+                    <th scope="col" class="py-space-3 px-space-4 font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Status</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline">
+
+                  <!-- Paper 1 -->
+                  <tr class="transition-colors duration-state-change ease-state-change hover:bg-surface-container-low">
+                    <td class="py-space-4 px-space-4">
+                      <div class="flex flex-col gap-space-1">
+                        <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Calibrated Retrieval-Augmented Generation for Historical Corpora</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">DOI: 10.18653/v1/2026.acl-long.114</span>
+                      </div>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">E. Lindqvist, M. Okafor</span>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="font-mono text-mono-md text-walnut-desk tabular-nums" data-design-text-token="mono-md">2026</span>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">ACL Findings</span>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="inline-flex items-center px-space-3 py-space-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Analyzed</span>
+                    </td>
+                  </tr>
+
+                  <!-- Paper 2 -->
+                  <tr class="transition-colors duration-state-change ease-state-change hover:bg-surface-container-low">
+                    <td class="py-space-4 px-space-4">
+                      <div class="flex flex-col gap-space-1">
+                        <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Multilingual Paleography Recognition Using Vision-Language Priors</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">arXiv:2604.08912</span>
+                      </div>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">H. Al-Mansoor, K. Novak</span>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="font-mono text-mono-md text-walnut-desk tabular-nums" data-design-text-token="mono-md">2026</span>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">CVPR</span>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="inline-flex items-center px-space-3 py-space-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Analyzed</span>
+                    </td>
+                  </tr>
+
+                  <!-- Paper 3 -->
+                  <tr class="transition-colors duration-state-change ease-state-change hover:bg-surface-container-low">
+                    <td class="py-space-4 px-space-4">
+                      <div class="flex flex-col gap-space-1">
+                        <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Citation Graph Drift in Cross-Disciplinary Meta-Analyses</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">DOI: 10.1093/joc/mqae042</span>
+                      </div>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">S. Bhattacharya, R. Vance</span>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="font-mono text-mono-md text-walnut-desk tabular-nums" data-design-text-token="mono-md">2025</span>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Journal of Informetrics</span>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="inline-flex items-center px-space-3 py-space-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">In Progress</span>
+                    </td>
+                  </tr>
+
+                  <!-- Paper 4 -->
+                  <tr class="transition-colors duration-state-change ease-state-change hover:bg-surface-container-low">
+                    <td class="py-space-4 px-space-4">
+                      <div class="flex flex-col gap-space-1">
+                        <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Measuring Reproducibility Claims in Empirical Econometrics</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">DOI: 10.1257/aer.20241098</span>
+                      </div>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">T. Lindholm, P. Rossi</span>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="font-mono text-mono-md text-walnut-desk tabular-nums" data-design-text-token="mono-md">2025</span>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">American Economic Review</span>
+                    </td>
+                    <td class="py-space-4 px-space-4">
+                      <span class="inline-flex items-center px-space-3 py-space-1 rounded-full bg-faded-velvet-soft text-primary font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Needs Review</span>
+                    </td>
+                  </tr>
+
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">
+            AI-generated analysis statuses — verify key methodological claims against the original source papers.
+          </p>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var menuBtn = document.getElementById('mobile-menu-btn');
+      var sidebar = document.getElementById('sidebar-nav');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          var isHidden = sidebar.classList.contains('hidden');
+          if (isHidden) {
+            sidebar.classList.remove('hidden');
+            sidebar.classList.add('flex');
+            menuBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            sidebar.classList.add('hidden');
+            sidebar.classList.remove('flex');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      var filterBtns = document.querySelectorAll('.project-filter-btn');
+      var activeGrid = document.getElementById('projects-active-grid');
+      var archivedEmpty = document.getElementById('projects-archived-empty');
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-project-filter');
+          filterBtns.forEach(function (b) {
+            var isSelected = b === btn;
+            b.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            if (isSelected) {
+              b.classList.add('bg-primary', 'text-on-primary');
+              b.classList.remove('text-on-surface-variant');
+            } else {
+              b.classList.remove('bg-primary', 'text-on-primary');
+              b.classList.add('text-on-surface-variant');
+            }
+          });
+          if (target === 'archived') {
+            activeGrid.setAttribute('hidden', '');
+            archivedEmpty.removeAttribute('hidden');
+          } else {
+            archivedEmpty.setAttribute('hidden', '');
+            activeGrid.removeAttribute('hidden');
+          }
+        });
+      });
+
+      var dashInput = document.getElementById('dashboard-search-input');
+      document.querySelectorAll('.suggested-topic-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (dashInput) {
+            dashInput.value = btn.textContent.trim();
+            dashInput.focus();
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

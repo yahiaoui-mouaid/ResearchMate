@@ -1,0 +1,307 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings &amp; Profile — ResearchMate</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b4ca5eee7c6d5a92===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ocean-atlas': '#0D2C54',
+        'ocean-atlas-hover': '#133058',
+        'ocean-atlas-active': '#1B3B6B',
+        'brass-astrolabe': '#CCAC59',
+        'brass-astrolabe-soft': '#FFEFD0',
+        'faded-velvet': '#C49B9F',
+        'faded-velvet-soft': '#FFECED',
+        'parchment': '#EAE1D0',
+        'walnut-desk': '#5C4033',
+        'ivory': '#FAF8F2',
+        'white': '#FFFFFF',
+        'ink': '#292923',
+        'muted': '#645E51',
+        'border-warm': '#D8D0C1',
+        'primary': '#0D2C54',
+        'on-primary': '#FFFFFF',
+        'secondary': '#5C4033',
+        'on-secondary': '#FFFFFF',
+        'surface': '#EAE1D0',
+        'on-surface': '#292923',
+        'surface-container-low': '#FAF8F2',
+        'surface-container': '#FFFFFF',
+        'on-surface-variant': '#645E51',
+        'outline': '#D8D0C1',
+        'accent': '#CCAC59',
+        'success': '#2E5A44',
+        'success-container': '#E5EFE9',
+        'on-success-container': '#1A3829',
+        'warning': '#745B0D',
+        'warning-container': '#FFEFD0',
+        'on-warning-container': '#3E2E00',
+        'error': '#93000A',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'control': '6px',
+        'DEFAULT': '8px',
+        'card': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'space-1': '4px',
+        'space-2': '8px',
+        'space-3': '12px',
+        'space-4': '16px',
+        'space-6': '24px',
+        'space-8': '32px',
+        'space-12': '48px',
+        'space-16': '64px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden flex items-center justify-between px-space-4 py-space-3 bg-primary text-on-primary border-b border-brass-astrolabe/25">
+      <div class="flex items-center gap-space-3">
+        <div class="bg-ivory rounded-control p-space-1 flex items-center justify-center">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcusqFtstB6HrpFL9y65zCgzsGXABmnZIgm0LZpuaKIZoyAxJTDq9sh9Upl-dhVVM00WnM2eizPItmW4urbF3R3Nxkys4lfu54nNXM8uX0j3OCP7EZu2xq8qbZnfvn0Lto_aFb6i9toghkayrKMhHvrbfOOSXClX_PZ6DbL8S5xPrqg5xI89EQ1ZvDIr4PvAUN6AaircyuGxMLS53IUI7tUDSw6cmGNAG3tKqgVzWcrkHwiqv-Kep5K4E" alt="ResearchMate" class="h-8 w-8 object-contain" data-stitch-original-src="e5c1bd7359f5c0b2===../../uploads/researchmate-95d703.png">
+        </div>
+        <span class="font-headline text-headline-sm text-on-primary" data-design-text-token="headline-sm">ResearchMate</span>
+      </div>
+      <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" class="inline-flex items-center justify-center w-10 h-10 rounded-control text-on-primary hover:bg-ocean-atlas-hover">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+      </button>
+    </header>
+
+    <!-- Fixed Ocean Atlas Sidebar -->
+    <aside id="sidebar-nav" aria-label="Primary Navigation" class="hidden lg:flex lg:w-[260px] lg:shrink-0 bg-primary text-on-primary min-h-screen flex-col justify-between border-r border-brass-astrolabe/20">
+      <div class="flex flex-col gap-space-6 p-space-6">
+        <div class="bg-ivory rounded-card p-space-4 border border-brass-astrolabe/35 flex items-center justify-center">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcusqFtstB6HrpFL9y65zCgzsGXABmnZIgm0LZpuaKIZoyAxJTDq9sh9Upl-dhVVM00WnM2eizPItmW4urbF3R3Nxkys4lfu54nNXM8uX0j3OCP7EZu2xq8qbZnfvn0Lto_aFb6i9toghkayrKMhHvrbfOOSXClX_PZ6DbL8S5xPrqg5xI89EQ1ZvDIr4PvAUN6AaircyuGxMLS53IUI7tUDSw6cmGNAG3tKqgVzWcrkHwiqv-Kep5K4E" alt="ResearchMate logo" class="w-36 h-auto object-contain" data-stitch-original-src="e5c1bd7359f5c0b2===../../uploads/researchmate-95d703.png">
+        </div>
+
+        <nav class="flex flex-col gap-space-1" aria-label="Main workspace sections">
+          <a href="../overview/ResearchMateDashboard.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="../new-research/NewResearch.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit_document</span>
+            <span data-design-text-token="label-lg">New Research</span>
+          </a>
+          <a href="../library/MyLibrary.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-lg">My Library</span>
+          </a>
+          <a href="../compare/ComparePapers.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
+            <span data-design-text-token="label-lg">Compare Papers</span>
+          </a>
+          <a href="../reports/ResearchReports.html" class="flex items-center gap-space-3 px-space-3 py-space-3 rounded-control text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">Research Reports</span>
+          </a>
+          <a href="Settings.html" aria-current="page" class="relative flex items-center gap-space-3 px-space-3 py-space-3 rounded-control bg-ocean-atlas-active text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="absolute left-0 top-space-2 bottom-space-2 w-1 rounded-r-sm bg-brass-astrolabe" aria-hidden="true"></span>
+            <span class="material-symbols-outlined text-[20px] text-brass-astrolabe" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-space-6 pt-space-4 border-t border-brass-astrolabe/25 flex items-center justify-between gap-space-3">
+        <div class="flex items-center gap-space-3 min-w-0">
+          <div class="w-9 h-9 rounded-full bg-ocean-atlas-active border border-brass-astrolabe/45 flex items-center justify-center shrink-0">
+            <span class="font-label text-label-md text-brass-astrolabe" data-design-text-token="label-md">CL</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-lg text-on-primary truncate" data-design-text-token="label-lg">Dr. Clara Lindqvist</span>
+            <span class="font-mono text-mono-sm text-on-primary/70 truncate" data-design-text-token="mono-sm">Oxford Humanities</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Account controls" class="inline-flex items-center justify-center w-8 h-8 rounded-control text-on-primary/75 hover:text-on-primary hover:bg-ocean-atlas-hover shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">unfold_more</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Settings Workspace -->
+    <main class="flex-1 min-w-0 bg-surface">
+      <div class="max-w-4xl mx-auto px-space-6 lg:px-space-12 py-space-8 lg:py-space-12 flex flex-col gap-space-8">
+
+        <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-space-4 pb-space-6 border-b border-brass-astrolabe/40">
+          <div class="flex flex-col gap-space-2">
+            <h1 class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Settings &amp; Profile</h1>
+            <p class="font-body text-body-lg text-walnut-desk" data-design-text-token="body-lg">
+              Manage your academic identity, citation preferences, notifications, and account security.
+            </p>
+          </div>
+          <button type="button" class="inline-flex items-center justify-center px-space-4 py-space-3 rounded-control bg-primary text-on-primary font-label text-label-lg hover:bg-ocean-atlas-hover shrink-0">
+            <span data-design-text-token="label-lg">Save Preferences</span>
+          </button>
+        </header>
+
+        <!-- 1. Personal Information -->
+        <section class="bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col gap-space-6">
+          <h2 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Personal Information</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-space-4">
+            <div class="flex flex-col gap-space-1">
+              <label for="set-name" class="font-label text-label-md text-on-surface">Full Name</label>
+              <input id="set-name" type="text" value="Dr. Clara Lindqvist" class="px-space-3 py-space-2 rounded-control bg-surface-container border border-outline text-body-md">
+            </div>
+            <div class="flex flex-col gap-space-1">
+              <label for="set-inst" class="font-label text-label-md text-on-surface">Institution</label>
+              <input id="set-inst" type="text" value="University of Oxford — Dept. of Humanities" class="px-space-3 py-space-2 rounded-control bg-surface-container border border-outline text-body-md">
+            </div>
+            <div class="flex flex-col gap-space-1">
+              <label for="set-email" class="font-label text-label-md text-on-surface">Institutional Email</label>
+              <input id="set-email" type="email" value="clara.lindqvist@ox.ac.uk" class="px-space-3 py-space-2 rounded-control bg-surface-container border border-outline text-body-md">
+            </div>
+            <div class="flex flex-col gap-space-1">
+              <label for="set-orcid" class="font-label text-label-md text-on-surface">ORCID iD</label>
+              <input id="set-orcid" type="text" value="0000-0002-1825-0097" class="px-space-3 py-space-2 rounded-control bg-surface-container border border-outline font-mono text-mono-md">
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Account Preferences & Appearance -->
+        <section class="bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col gap-space-6">
+          <h2 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Research &amp; Appearance Preferences</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-space-4">
+            <div class="flex flex-col gap-space-1">
+              <label for="set-citation" class="font-label text-label-md text-on-surface">Default Citation Style</label>
+              <select id="set-citation" class="px-space-3 py-space-2 rounded-control bg-surface-container border border-outline text-body-md">
+                <option>APA 7th Edition</option>
+                <option>Chicago (Notes &amp; Bibliography)</option>
+                <option>MLA 9th Edition</option>
+                <option>IEEE</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-space-1">
+              <label for="set-theme" class="font-label text-label-md text-on-surface">Reading Surface</label>
+              <select id="set-theme" class="px-space-3 py-space-2 rounded-control bg-surface-container border border-outline text-body-md">
+                <option>Warm Parchment (Default)</option>
+                <option>High-Clarity Ivory</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Notifications -->
+        <section class="bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col gap-space-4">
+          <h2 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Notifications</h2>
+          <label class="flex items-center justify-between gap-space-4">
+            <span class="font-body text-body-md text-on-surface">Notify when paper AI analysis completes</span>
+            <input type="checkbox" checked class="rounded-sm text-primary focus:ring-brass-astrolabe">
+          </label>
+          <label class="flex items-center justify-between gap-space-4 pt-space-3 border-t border-outline">
+            <span class="font-body text-body-md text-on-surface">Weekly digest of new citations in tracked topics</span>
+            <input type="checkbox" checked class="rounded-sm text-primary focus:ring-brass-astrolabe">
+          </label>
+        </section>
+
+        <!-- 4. Security & Account Management -->
+        <section class="bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col gap-space-4">
+          <h2 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Security &amp; Account Management</h2>
+          <div class="flex flex-wrap items-center justify-between gap-space-4">
+            <div class="flex flex-col gap-space-1">
+              <span class="font-label text-label-lg text-primary">Two-Factor Authentication (2FA)</span>
+              <span class="font-body text-body-md text-on-surface-variant">Enabled via institutional authenticator</span>
+            </div>
+            <button type="button" class="px-space-4 py-space-2 rounded-control bg-surface-container border border-primary/30 font-label text-label-md text-primary hover:border-primary">
+              Manage Security
+            </button>
+          </div>
+          <div class="pt-space-4 border-t border-outline flex flex-wrap items-center justify-between gap-space-4">
+            <div class="flex flex-col gap-space-1">
+              <span class="font-label text-label-lg text-error">Delete Research Account</span>
+              <span class="font-body text-body-md text-on-surface-variant">Permanently remove saved papers and generated reports.</span>
+            </div>
+            <button type="button" class="px-space-4 py-space-2 rounded-control bg-error-container text-on-error-container font-label text-label-md">
+              Delete Account
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var menuBtn = document.getElementById('mobile-menu-btn');
+      var sidebar = document.getElementById('sidebar-nav');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          var isHidden = sidebar.classList.contains('hidden');
+          sidebar.classList.toggle('hidden', !isHidden);
+          sidebar.classList.toggle('flex', isHidden);
+          menuBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

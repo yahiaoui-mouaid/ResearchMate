@@ -1,0 +1,325 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — ResearchMate</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b4ca5eee7c6d5a92===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ocean-atlas': '#0D2C54',
+        'ocean-atlas-hover': '#133058',
+        'ocean-atlas-active': '#1B3B6B',
+        'brass-astrolabe': '#CCAC59',
+        'brass-astrolabe-soft': '#FFEFD0',
+        'faded-velvet': '#C49B9F',
+        'faded-velvet-soft': '#FFECED',
+        'parchment': '#EAE1D0',
+        'walnut-desk': '#5C4033',
+        'ivory': '#FAF8F2',
+        'white': '#FFFFFF',
+        'ink': '#292923',
+        'muted': '#645E51',
+        'border-warm': '#D8D0C1',
+        'primary': '#0D2C54',
+        'on-primary': '#FFFFFF',
+        'secondary': '#5C4033',
+        'on-secondary': '#FFFFFF',
+        'surface': '#EAE1D0',
+        'on-surface': '#292923',
+        'surface-container-low': '#FAF8F2',
+        'surface-container': '#FFFFFF',
+        'on-surface-variant': '#645E51',
+        'outline': '#D8D0C1',
+        'accent': '#CCAC59',
+        'success': '#2E5A44',
+        'success-container': '#E5EFE9',
+        'on-success-container': '#1A3829',
+        'warning': '#745B0D',
+        'warning-container': '#FFEFD0',
+        'on-warning-container': '#3E2E00',
+        'error': '#93000A',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'control': '6px',
+        'DEFAULT': '8px',
+        'card': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'space-1': '4px',
+        'space-2': '8px',
+        'space-3': '12px',
+        'space-4': '16px',
+        'space-6': '24px',
+        'space-8': '32px',
+        'space-12': '48px',
+        'space-16': '64px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Left Editorial Brand Panel (Ocean Atlas) -->
+    <aside class="lg:w-[44%] bg-primary text-on-primary p-space-8 lg:p-space-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-brass-astrolabe/30">
+      <div class="flex flex-col gap-space-8">
+        <div class="bg-ivory rounded-card p-space-4 border border-brass-astrolabe/40 self-start">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcusqFtstB6HrpFL9y65zCgzsGXABmnZIgm0LZpuaKIZoyAxJTDq9sh9Upl-dhVVM00WnM2eizPItmW4urbF3R3Nxkys4lfu54nNXM8uX0j3OCP7EZu2xq8qbZnfvn0Lto_aFb6i9toghkayrKMhHvrbfOOSXClX_PZ6DbL8S5xPrqg5xI89EQ1ZvDIr4PvAUN6AaircyuGxMLS53IUI7tUDSw6cmGNAG3tKqgVzWcrkHwiqv-Kep5K4E" alt="ResearchMate logo" class="w-36 h-auto object-contain" data-stitch-original-src="e5c1bd7359f5c0b2===../../uploads/researchmate-95d703.png">
+        </div>
+
+        <div class="flex flex-col gap-space-4 max-w-md">
+          <span class="font-mono text-mono-sm text-brass-astrolabe uppercase tracking-wider" data-design-text-token="mono-sm">Scholarly Research Workspace</span>
+          <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-on-primary text-balance" data-design-text-token="display-lg">
+            Make serious research feel more navigable.
+          </h1>
+          <p class="font-body text-body-lg text-on-primary/80 text-pretty" data-design-text-token="body-lg">
+            Discover peer-reviewed literature, synthesize methodologies with transparent AI assistance, and compose structured academic reports.
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-space-8 border-t border-brass-astrolabe/25 flex flex-col gap-space-2">
+        <p class="font-body text-body-md text-on-primary/85" data-design-text-token="body-md">
+          “A digital reading room built for rigorous citation, comparison, and synthesis.”
+        </p>
+        <span class="font-mono text-mono-sm text-brass-astrolabe" data-design-text-token="mono-sm">Version 1.0 • Academic Edition</span>
+      </div>
+    </aside>
+
+    <!-- Right Authentication Workspace (Parchment) -->
+    <main class="flex-1 flex flex-col justify-center items-center p-space-6 lg:p-space-12">
+      <div class="w-full max-w-md flex flex-col gap-space-6">
+
+        <!-- Auth View Switcher (Interactive Demo for All 4 Auth Flows) -->
+        <div class="flex flex-wrap items-center gap-space-1 bg-surface-container-low border border-outline rounded-control p-space-1" role="tablist" aria-label="Authentication views">
+          <button type="button" role="tab" aria-selected="true" data-auth-tab="login" class="auth-tab-btn flex-1 px-space-3 py-space-2 rounded-sm bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+            <span data-design-text-token="label-md">Sign In</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-auth-tab="register" class="auth-tab-btn flex-1 px-space-3 py-space-2 rounded-sm text-on-surface-variant hover:text-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+            <span data-design-text-token="label-md">Register</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-auth-tab="recovery" class="auth-tab-btn flex-1 px-space-3 py-space-2 rounded-sm text-on-surface-variant hover:text-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+            <span data-design-text-token="label-md">Recovery</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-auth-tab="verify" class="auth-tab-btn flex-1 px-space-3 py-space-2 rounded-sm text-on-surface-variant hover:text-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+            <span data-design-text-token="label-md">Verify</span>
+          </button>
+        </div>
+
+        <!-- 1. Welcome / Login Panel -->
+        <section id="auth-panel-login" class="bg-surface-container-low border border-outline rounded-card p-space-8 flex flex-col gap-space-6">
+          <header class="flex flex-col gap-space-1">
+            <h2 class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">Welcome back</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Sign in with your institutional or personal research account.</p>
+          </header>
+
+          <form class="flex flex-col gap-space-4">
+            <div class="flex flex-col gap-space-1">
+              <label for="login-email" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Academic Email</label>
+              <input id="login-email" type="email" value="clara.lindqvist@ox.ac.uk" class="w-full px-space-3 py-space-3 rounded-control bg-surface-container border border-outline text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-brass-astrolabe">
+            </div>
+
+            <div class="flex flex-col gap-space-1">
+              <div class="flex items-center justify-between gap-space-2">
+                <label for="login-password" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</label>
+                <button type="button" data-auth-jump="recovery" class="font-label text-label-md text-primary hover:underline">
+                  <span data-design-text-token="label-md">Forgot password?</span>
+                </button>
+              </div>
+              <input id="login-password" type="password" value="••••••••••••" class="w-full px-space-3 py-space-3 rounded-control bg-surface-container border border-outline text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-brass-astrolabe">
+            </div>
+
+            <a href="../overview/ResearchMateDashboard.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="mt-space-2 inline-flex items-center justify-center gap-space-2 px-space-4 py-space-3 rounded-control bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-ocean-atlas-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-astrolabe">
+              <span data-design-text-token="label-lg">Sign In to Workspace</span>
+            </a>
+          </form>
+
+          <div class="pt-space-4 border-t border-outline flex flex-col gap-space-3">
+            <button type="button" class="inline-flex items-center justify-center gap-space-2 px-space-4 py-space-3 rounded-control bg-surface-container text-primary border border-primary/25 font-label text-label-lg hover:border-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">school</span>
+              <span data-design-text-token="label-lg">Continue with Institutional SSO (ORCID / Shibboleth)</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. Registration Panel -->
+        <section id="auth-panel-register" hidden class="bg-surface-container-low border border-outline rounded-card p-space-8 flex flex-col gap-space-6">
+          <header class="flex flex-col gap-space-1">
+            <h2 class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">Create your research account</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Join ResearchMate to organize papers, syntheses, and citations.</p>
+          </header>
+
+          <form class="flex flex-col gap-space-4">
+            <div class="flex flex-col gap-space-1">
+              <label for="reg-name" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Full Name &amp; Title</label>
+              <input id="reg-name" type="text" placeholder="Dr. Clara Lindqvist" class="w-full px-space-3 py-space-3 rounded-control bg-surface-container border border-outline text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-brass-astrolabe">
+            </div>
+            <div class="flex flex-col gap-space-1">
+              <label for="reg-institution" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">University or Institution</label>
+              <input id="reg-institution" type="text" placeholder="University of Oxford" class="w-full px-space-3 py-space-3 rounded-control bg-surface-container border border-outline text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-brass-astrolabe">
+            </div>
+            <div class="flex flex-col gap-space-1">
+              <label for="reg-email" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Academic Email</label>
+              <input id="reg-email" type="email" placeholder="name@institution.edu" class="w-full px-space-3 py-space-3 rounded-control bg-surface-container border border-outline text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-brass-astrolabe">
+            </div>
+            <div class="flex flex-col gap-space-1">
+              <label for="reg-password" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</label>
+              <input id="reg-password" type="password" placeholder="Minimum 12 characters" class="w-full px-space-3 py-space-3 rounded-control bg-surface-container border border-outline text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-brass-astrolabe">
+            </div>
+            <button type="button" data-auth-jump="verify" class="mt-space-2 inline-flex items-center justify-center px-space-4 py-space-3 rounded-control bg-primary text-on-primary font-label text-label-lg hover:bg-ocean-atlas-hover transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Create Account</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- 3. Password Recovery Panel -->
+        <section id="auth-panel-recovery" hidden class="bg-surface-container-low border border-outline rounded-card p-space-8 flex flex-col gap-space-6">
+          <header class="flex flex-col gap-space-1">
+            <h2 class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">Reset your password</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Enter your registered email and we will send a secure recovery link.</p>
+          </header>
+
+          <form class="flex flex-col gap-space-4">
+            <div class="flex flex-col gap-space-1">
+              <label for="rec-email" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Academic Email</label>
+              <input id="rec-email" type="email" value="clara.lindqvist@ox.ac.uk" class="w-full px-space-3 py-space-3 rounded-control bg-surface-container border border-outline text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-brass-astrolabe">
+            </div>
+            <button type="button" class="inline-flex items-center justify-center px-space-4 py-space-3 rounded-control bg-primary text-on-primary font-label text-label-lg hover:bg-ocean-atlas-hover transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Send Recovery Link</span>
+            </button>
+            <button type="button" data-auth-jump="login" class="inline-flex items-center justify-center px-space-4 py-space-2 rounded-control text-primary font-label text-label-md hover:underline">
+              <span data-design-text-token="label-md">Return to Sign In</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- 4. Email Verification Panel -->
+        <section id="auth-panel-verify" hidden class="bg-surface-container-low border border-outline rounded-card p-space-8 flex flex-col items-center text-center gap-space-4">
+          <div class="w-12 h-12 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">mark_email_read</span>
+          </div>
+          <h2 class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">Verify your academic email</h2>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            We sent a verification code to <span class="font-mono text-mono-md text-primary">clara.lindqvist@ox.ac.uk</span>. Enter the 6-digit code below to activate your library.
+          </p>
+          <input type="text" maxlength="6" value="482910" aria-label="Verification code" class="w-48 text-center font-mono text-title-lg tracking-widest px-space-4 py-space-3 rounded-control bg-surface-container border border-outline text-primary focus:border-primary focus:ring-1 focus:ring-brass-astrolabe">
+          <a href="../overview/ResearchMateDashboard.html" class="w-full inline-flex items-center justify-center px-space-4 py-space-3 rounded-control bg-primary text-on-primary font-label text-label-lg hover:bg-ocean-atlas-hover transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Verify &amp; Enter Workspace</span>
+          </a>
+          <button type="button" class="font-label text-label-md text-on-surface-variant hover:text-primary">
+            <span data-design-text-token="label-md">Resend verification email</span>
+          </button>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.auth-tab-btn');
+      var panels = {
+        login: document.getElementById('auth-panel-login'),
+        register: document.getElementById('auth-panel-register'),
+        recovery: document.getElementById('auth-panel-recovery'),
+        verify: document.getElementById('auth-panel-verify')
+      };
+
+      function showTab(target) {
+        tabs.forEach(function (t) {
+          var active = t.getAttribute('data-auth-tab') === target;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          if (active) {
+            t.classList.add('bg-primary', 'text-on-primary');
+            t.classList.remove('text-on-surface-variant');
+          } else {
+            t.classList.remove('bg-primary', 'text-on-primary');
+            t.classList.add('text-on-surface-variant');
+          }
+        });
+        Object.keys(panels).forEach(function (k) {
+          if (k === target) {
+            panels[k].removeAttribute('hidden');
+          } else {
+            panels[k].setAttribute('hidden', '');
+          }
+        });
+      }
+
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+          showTab(t.getAttribute('data-auth-tab'));
+        });
+      });
+
+      document.querySelectorAll('[data-auth-jump]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showTab(btn.getAttribute('data-auth-jump'));
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

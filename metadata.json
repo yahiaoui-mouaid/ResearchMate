@@ -1,0 +1,6 @@
+{
+  "name": "ResearchMate",
+  "description": "Scholarly research workspace for discovering, analyzing, comparing, and synthesizing academic literature.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
