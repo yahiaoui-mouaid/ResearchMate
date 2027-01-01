@@ -1,10 +1,13 @@
-# Node / Frontend
+<<<<<<< HEAD
 node_modules/
 build/
 dist/
 coverage/
+.DS_Store
 *.log
-
+.env*
+!.env.example
+=======
 # Python
 __pycache__/
 *.py[cod]
@@ -17,10 +20,12 @@ env/
 .pytest_cache/
 .coverage
 htmlcov/
+db.sqlite3
 
 # Environment & secrets
-.env*
-!.env.example
+.env
+.env.local
+.env.*.local
 
 # IDE
 .vscode/
@@ -32,3 +37,4 @@ Thumbs.db
 
 # Generated demo outputs
 demo_output/
+>>>>>>> origin/ai-module

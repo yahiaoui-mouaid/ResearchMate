@@ -12,9 +12,9 @@ import sys
 from pathlib import Path
 
 # Allow running directly as `python scripts/smoke_test_gemini.py`.
-ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+AGENT_DIR = Path(__file__).resolve().parent.parent
+if str(AGENT_DIR) not in sys.path:
+    sys.path.insert(0, str(AGENT_DIR))
 
 from ai import AISettings, GeminiService, create_research_plan
 
