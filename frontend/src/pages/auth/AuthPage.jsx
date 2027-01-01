@@ -180,7 +180,7 @@ export function AuthPage({ user, onSignIn, onCancel }) {
                   type="text"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  placeholder="Clara"
+                  placeholder="First name"
                   className="px-space-3 py-space-2 rounded-control bg-surface-container-low border border-outline text-body-md text-on-surface focus:outline-none focus:border-primary"
                 />
               </label>
@@ -190,7 +190,7 @@ export function AuthPage({ user, onSignIn, onCancel }) {
                   type="text"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  placeholder="Lindqvist"
+                  placeholder="Last name"
                   className="px-space-3 py-space-2 rounded-control bg-surface-container-low border border-outline text-body-md text-on-surface focus:outline-none focus:border-primary"
                 />
               </label>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ALL_DISCIPLINES } from '../../data/seedData';
+import { ALL_DISCIPLINES } from '../../constants';
 import { WorkflowBar } from '../../components/layout/WorkflowBar';
 import { AlertBanner } from '../../components/ui/AlertBanner';
 
@@ -233,29 +233,39 @@ export function NewResearchPage({
           </div>
 
           <div className="flex flex-col gap-space-4">
-            {previewPapers.slice(0, 2).map((paper) => (
-              <article
-                key={paper.id}
-                onClick={() => {
-                  onInspectPaper(paper.id);
-                  onNavigate('discovery');
-                }}
-                className="bg-surface-container border border-outline hover:border-primary/50 rounded-card p-space-4 flex flex-col gap-space-2 cursor-pointer transition-colors"
-              >
-                <div className="flex items-center justify-between gap-space-2">
-                  <span className="font-mono text-mono-sm text-walnut-desk tabular-nums">
-                    {paper.year} · {paper.venue}
-                  </span>
-                  {paper.matchScore != null && (
-                    <span className="font-label text-label-sm text-success tabular-nums whitespace-nowrap shrink-0">
-                      {paper.matchScore}% Match
+            {previewPapers.length === 0 ? (
+              <div className="bg-surface-container border border-outline rounded-card p-space-6 text-center flex flex-col gap-space-2">
+                <p className="font-title text-title-md text-primary">No literature loaded yet</p>
+                <p className="font-body text-body-md text-on-surface-variant">
+                  Enter a research topic and click &ldquo;Search Academic Literature&rdquo; to
+                  retrieve matching papers.
+                </p>
+              </div>
+            ) : (
+              previewPapers.slice(0, 2).map((paper) => (
+                <article
+                  key={paper.id}
+                  onClick={() => {
+                    onInspectPaper(paper.id);
+                    onNavigate('discovery');
+                  }}
+                  className="bg-surface-container border border-outline hover:border-primary/50 rounded-card p-space-4 flex flex-col gap-space-2 cursor-pointer transition-colors"
+                >
+                  <div className="flex items-center justify-between gap-space-2">
+                    <span className="font-mono text-mono-sm text-walnut-desk tabular-nums">
+                      {paper.year} · {paper.venue}
                     </span>
-                  )}
-                </div>
-                <h3 className="font-title text-title-md text-primary">{paper.title}</h3>
-                <p className="font-body text-body-md text-on-surface-variant">{paper.authors}</p>
-              </article>
-            ))}
+                    {paper.matchScore != null && (
+                      <span className="font-label text-label-sm text-success tabular-nums whitespace-nowrap shrink-0">
+                        {paper.matchScore}% Match
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-title text-title-md text-primary">{paper.title}</h3>
+                  <p className="font-body text-body-md text-on-surface-variant">{paper.authors}</p>
+                </article>
+              ))
+            )}
           </div>
 
           <button

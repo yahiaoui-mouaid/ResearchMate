@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RESEARCHMATE_LOGO_URL } from '../../data/seedData';
+import { RESEARCHMATE_LOGO_URL } from '../../constants';
 
 export function Logo({ compact = false }) {
   const [failed, setFailed] = useState(false);

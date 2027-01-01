@@ -137,7 +137,7 @@ export function SettingsPage({ user, onUpdateUser, onResetWorkspace }) {
         <div>
           <h2 className="font-title text-title-md text-error">Reset Workspace</h2>
           <p className="font-body text-body-md text-on-surface-variant mt-space-1">
-            Restore seed papers, comparison matrix, and default report draft.
+            Clear your local inquiry, papers, comparison matrix, and draft report.
           </p>
         </div>
         <button

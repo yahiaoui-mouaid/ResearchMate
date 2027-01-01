@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { COLLECTIONS } from '../../data/seedData';
+import { DEFAULT_COLLECTIONS } from '../../constants';
 import { WorkflowBar } from '../../components/layout/WorkflowBar';
 
 export function DiscoveryPage({
@@ -20,7 +20,7 @@ export function DiscoveryPage({
   const [filterQuery, setFilterQuery] = useState('');
   const [sortMode, setSortMode] = useState('relevance');
   const [openAccessOnly, setOpenAccessOnly] = useState(false);
-  const [targetCollection, setTargetCollection] = useState(COLLECTIONS[0]);
+  const [targetCollection, setTargetCollection] = useState(DEFAULT_COLLECTIONS[0]);
 
   const filteredPapers = useMemo(() => {
     const q = filterQuery.trim().toLowerCase();
@@ -70,7 +70,9 @@ export function DiscoveryPage({
 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-space-4">
           <div className="flex flex-col gap-space-1">
-            <h1 className="font-headline text-headline-lg text-primary">{inquiry.topic}</h1>
+            <h1 className="font-headline text-headline-lg text-primary">
+              {inquiry.topic || 'Literature Discovery'}
+            </h1>
             <p className="font-body text-body-md text-walnut-desk">
               Select the papers whose titles best fit your research, then compare them side-by-side.
             </p>
@@ -160,7 +162,21 @@ export function DiscoveryPage({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-6 items-start">
         <div className="lg:col-span-7 flex flex-col gap-space-4">
-          {filteredPapers.length === 0 ? (
+          {papers.length === 0 ? (
+            <div className="bg-surface-container-low border border-outline rounded-card p-space-8 text-center flex flex-col items-center gap-space-3">
+              <p className="font-title text-title-md text-primary">No papers discovered yet</p>
+              <p className="font-body text-body-md text-on-surface-variant">
+                Start a search from New Research to retrieve academic literature.
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('new-research')}
+                className="px-space-4 py-space-2 rounded-control bg-primary text-on-primary font-label text-label-md cursor-pointer"
+              >
+                Go to New Research
+              </button>
+            </div>
+          ) : filteredPapers.length === 0 ? (
             <div className="bg-surface-container-low border border-outline rounded-card p-space-8 text-center flex flex-col items-center gap-space-3">
               <p className="font-title text-title-md text-primary">No papers match your filters</p>
               <p className="font-body text-body-md text-on-surface-variant">
@@ -344,7 +360,7 @@ export function DiscoveryPage({
                 onChange={(e) => setTargetCollection(e.target.value)}
                 className="w-full px-space-3 py-space-2 rounded-control bg-surface-container border border-outline text-body-md text-on-surface focus:outline-none focus:border-primary"
               >
-                {COLLECTIONS.map((col) => (
+                {DEFAULT_COLLECTIONS.map((col) => (
                   <option key={col} value={col}>
                     {col}
                   </option>

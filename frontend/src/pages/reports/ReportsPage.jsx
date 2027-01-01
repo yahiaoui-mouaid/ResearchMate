@@ -69,7 +69,7 @@ export function ReportsPage({
   }, [citedPapers]);
 
   const overviews = useMemo(() => {
-    if (Array.isArray(report.paperOverviews) && report.paperOverviews.length > 0) {
+    if (Array.isArray(report?.paperOverviews) && report.paperOverviews.length > 0) {
       return report.paperOverviews;
     }
     return citedPapers.map((p) => {
@@ -82,7 +82,7 @@ export function ReportsPage({
         blurb: p.summary,
       };
     });
-  }, [report.paperOverviews, citedPapers]);
+  }, [report?.paperOverviews, citedPapers]);
 
   const handleCopyReport = async () => {
     const text = buildPlainTextReport(report, citedPapers, user);
@@ -114,7 +114,39 @@ export function ReportsPage({
     }
   };
 
-  const generatedDate = report.generatedDate || 'Dec 30, 2026';
+  if (!report) {
+    return (
+      <div className="max-w-4xl mx-auto px-space-6 lg:px-space-12 py-space-12 flex flex-col gap-space-6">
+        <AlertBanner variant="error" message={reportError} />
+        <div className="bg-surface-container-low border border-outline rounded-card p-space-12 text-center flex flex-col items-center gap-space-4">
+          <h1 className="font-headline text-headline-lg text-primary">Research Reports</h1>
+          <p className="font-body text-body-lg text-walnut-desk max-w-xl">
+            {generatingReport
+              ? 'Generating your structured literature synthesis report…'
+              : 'No research report generated yet. Discover and compare papers first to synthesize a comprehensive report.'}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-space-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('new-research')}
+              className="px-space-6 py-space-3 rounded-control bg-primary text-on-primary font-label text-label-lg hover:bg-ocean-atlas-hover cursor-pointer"
+            >
+              Start New Research
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('compare')}
+              className="px-space-6 py-space-3 rounded-control border border-outline bg-surface-container text-primary font-label text-label-lg hover:border-primary cursor-pointer"
+            >
+              Go to Compare Papers
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const generatedDate = report.generatedDate || '';
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] flex flex-col">

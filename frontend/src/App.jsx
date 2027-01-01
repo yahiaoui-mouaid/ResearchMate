@@ -1,11 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  DEFAULT_USER_PROFILE,
-  INITIAL_COMPARISON,
-  INITIAL_INQUIRY,
-  INITIAL_PAPERS,
-  INITIAL_REPORT,
-} from './data/seedData';
+import { EMPTY_INQUIRY, EMPTY_USER_PROFILE } from './constants';
 import { Sidebar } from './components/layout/Sidebar';
 import { AuthPage } from './pages/auth/AuthPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
@@ -17,10 +11,12 @@ import { ComparePage } from './pages/compare/ComparePage';
 import { ReportsPage } from './pages/reports/ReportsPage';
 import { SettingsPage } from './pages/settings/SettingsPage';
 
-const STORAGE_KEY = 'researchmate_state_v2';
+const LEGACY_STORAGE_KEY = 'researchmate_state_v2';
+const STORAGE_KEY = 'researchmate_state_v3';
 
 function loadState() {
   try {
+    window.localStorage.removeItem(LEGACY_STORAGE_KEY);
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     return JSON.parse(raw);
@@ -35,22 +31,16 @@ export default function App() {
   const [activeView, setActiveView] = useState('new-research');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [user, setUser] = useState(saved?.user ?? DEFAULT_USER_PROFILE);
-  const [inquiry, setInquiry] = useState(saved?.inquiry ?? INITIAL_INQUIRY);
-  const [papers, setPapers] = useState(saved?.papers ?? INITIAL_PAPERS);
-  const [totalEstimated, setTotalEstimated] = useState(saved?.totalEstimated ?? 38);
-  const [selectedPaperIds, setSelectedPaperIds] = useState(
-    saved?.selectedPaperIds ?? ['paper-1', 'paper-2'],
-  );
-  const [savedPaperIds, setSavedPaperIds] = useState(
-    saved?.savedPaperIds ?? ['paper-1', 'paper-2', 'paper-5'],
-  );
-  const [activePaperId, setActivePaperId] = useState(
-    saved?.papers?.[0]?.id ?? INITIAL_PAPERS[0].id,
-  );
+  const [user, setUser] = useState(saved?.user ?? EMPTY_USER_PROFILE);
+  const [inquiry, setInquiry] = useState(saved?.inquiry ?? EMPTY_INQUIRY);
+  const [papers, setPapers] = useState(saved?.papers ?? []);
+  const [totalEstimated, setTotalEstimated] = useState(saved?.totalEstimated ?? 0);
+  const [selectedPaperIds, setSelectedPaperIds] = useState(saved?.selectedPaperIds ?? []);
+  const [savedPaperIds, setSavedPaperIds] = useState(saved?.savedPaperIds ?? []);
+  const [activePaperId, setActivePaperId] = useState(saved?.papers?.[0]?.id ?? null);
   const [groundedSources, setGroundedSources] = useState([]);
-  const [comparison, setComparison] = useState(saved?.comparison ?? INITIAL_COMPARISON);
-  const [report, setReport] = useState(saved?.report ?? INITIAL_REPORT);
+  const [comparison, setComparison] = useState(saved?.comparison ?? null);
+  const [report, setReport] = useState(saved?.report ?? null);
 
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState(null);
@@ -98,9 +88,10 @@ export default function App() {
   );
 
   const citedPapers = useMemo(() => {
-    const ids = report.paperIds.length > 0 ? report.paperIds : selectedPaperIds;
+    const reportIds = report?.paperIds ?? [];
+    const ids = reportIds.length > 0 ? reportIds : selectedPaperIds;
     return papers.filter((p) => ids.includes(p.id));
-  }, [papers, report.paperIds, selectedPaperIds]);
+  }, [papers, report?.paperIds, selectedPaperIds]);
 
   const toggleSelectPaper = (paperId) => {
     setSelectedPaperIds((prev) =>
@@ -308,7 +299,7 @@ export default function App() {
   };
 
   const handleAddCitation = (paper) => {
-    if (report.paperIds.includes(paper.id)) return;
+    if (!report || report.paperIds.includes(paper.id)) return;
     const entry = `[${report.paperIds.length + 1}] ${paper.authors} (${paper.year}). ${paper.title}. ${paper.venue}.${paper.doi ? ` doi:${paper.doi}` : ''}`;
     const updatedSections = report.sections.map((sec, idx) =>
       idx === report.sections.length - 1
@@ -326,16 +317,16 @@ export default function App() {
 
   const handleResetWorkspace = () => {
     window.localStorage.removeItem(STORAGE_KEY);
-    setUser(DEFAULT_USER_PROFILE);
-    setInquiry(INITIAL_INQUIRY);
-    setPapers(INITIAL_PAPERS);
-    setTotalEstimated(38);
-    setSelectedPaperIds(['paper-1', 'paper-2']);
-    setSavedPaperIds(['paper-1', 'paper-2', 'paper-5']);
-    setActivePaperId(INITIAL_PAPERS[0].id);
+    setUser(EMPTY_USER_PROFILE);
+    setInquiry(EMPTY_INQUIRY);
+    setPapers([]);
+    setTotalEstimated(0);
+    setSelectedPaperIds([]);
+    setSavedPaperIds([]);
+    setActivePaperId(null);
     setGroundedSources([]);
-    setComparison(INITIAL_COMPARISON);
-    setReport(INITIAL_REPORT);
+    setComparison(null);
+    setReport(null);
     setAnalysisCache({});
     setAnalysisPaper(null);
     setActiveView('new-research');
