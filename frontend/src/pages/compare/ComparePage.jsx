@@ -101,7 +101,7 @@ export function ComparePage({
       <AlertBanner variant="error" message={compareError} />
 
       <section className="grid grid-cols-1 md:grid-cols-2 gap-space-6">
-        <article className="bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col gap-space-2">
+        <article className="bg-surface-container-low border border-outline rounded-card shadow-sm hover:shadow-md transition-shadow p-space-6 flex flex-col gap-space-2">
           <div className="flex items-center justify-between gap-space-2">
             <h2 className="font-headline text-headline-sm text-primary">Key Similarities</h2>
             <span className="font-label text-label-sm text-success">Synthesis</span>
@@ -114,7 +114,7 @@ export function ComparePage({
           </p>
         </article>
 
-        <article className="bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col gap-space-2">
+        <article className="bg-surface-container-low border border-outline rounded-card shadow-sm hover:shadow-md transition-shadow p-space-6 flex flex-col gap-space-2">
           <div className="flex items-center justify-between gap-space-2">
             <h2 className="font-headline text-headline-sm text-primary">Key Differences</h2>
             <span className="font-label text-label-sm text-warning">Methodological</span>
@@ -128,7 +128,7 @@ export function ComparePage({
         </article>
       </section>
 
-      <section className="bg-surface-container border border-outline rounded-card overflow-hidden">
+      <section className="bg-surface-container border border-outline rounded-card shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -153,7 +153,7 @@ export function ComparePage({
             </thead>
             <tbody className="divide-y divide-outline font-body text-body-md text-on-surface">
               {(comparison?.rows ?? []).map((row) => (
-                <tr key={row.dimension}>
+                <tr key={row.dimension} className="hover:bg-surface-container-low/50 transition-colors">
                   <th
                     scope="row"
                     className="py-space-4 px-space-4 font-label text-label-md text-primary align-top bg-surface-container-low/50"
@@ -180,7 +180,7 @@ export function ComparePage({
         </div>
       </section>
 
-      <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-4 p-space-6 rounded-card bg-surface-container-low border-2 border-brass-astrolabe/60">
+      <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-4 p-space-6 rounded-card bg-gradient-to-r from-surface-container-low to-ivory border-2 border-brass-astrolabe/60 shadow-sm">
         <div className="flex flex-col gap-space-1">
           <h2 className="font-headline text-headline-sm text-primary">
             Ready for Comprehensive Synthesis

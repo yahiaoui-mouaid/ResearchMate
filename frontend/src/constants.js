@@ -13,10 +13,17 @@ export const ALL_DISCIPLINES = [
 export const DEFAULT_COLLECTIONS = ['General Reading List'];
 
 export const EMPTY_USER_PROFILE = {
-  name: 'Guest Researcher',
-  initials: 'GR',
-  institution: 'Not signed in',
+  id: null,
+  first_name: '',
+  last_name: '',
+  name: '',
+  initials: '',
+  institution: '',
   email: '',
+  role: null,
+  is_active: false,
+  date_joined: null,
+  isAuthenticated: false,
   defaultCitationStyle: 'APA 7',
   defaultExportFormat: 'PDF (Scholarly)',
   autoSaveDrafts: true,

@@ -9,7 +9,7 @@ export function AlertBanner({ variant = 'error', message }) {
   return (
     <div
       role={isSuccess ? 'status' : 'alert'}
-      className={`p-space-4 rounded-card font-body text-body-md flex items-start gap-space-3 no-print ${classes}`}
+      className={`p-space-4 rounded-card shadow-xs font-body text-body-md flex items-start gap-space-3 no-print ${classes}`}
     >
       <span className="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">
         {isSuccess ? 'check_circle' : 'error'}

@@ -9,7 +9,7 @@ export function WorkflowBar({ currentStep, onNavigate }) {
   return (
     <nav
       aria-label="Research workflow steps"
-      className="flex flex-wrap items-center gap-space-2 sm:gap-space-3 p-space-3 rounded-card bg-surface-container-low border border-outline no-print"
+      className="flex flex-wrap items-center gap-space-2 sm:gap-space-3 p-space-3 rounded-card bg-surface-container-low/95 border border-outline shadow-xs no-print"
     >
       {STEPS.map((item, idx) => {
         const isCurrent = item.step === currentStep;
@@ -26,7 +26,7 @@ export function WorkflowBar({ currentStep, onNavigate }) {
               </span>
             )}
             {isCurrent ? (
-              <span className="inline-flex items-center gap-space-2 px-space-3 py-space-1 rounded-control bg-primary/10 text-primary border border-primary/25 font-label text-label-md whitespace-nowrap shrink-0">
+              <span className="inline-flex items-center gap-space-2 px-space-3 py-space-1 rounded-control bg-primary/10 text-primary border border-primary/25 shadow-2xs font-label text-label-md whitespace-nowrap shrink-0">
                 <span className="font-mono text-mono-sm">{item.step}</span>
                 <span>{item.label}</span>
               </span>
@@ -34,7 +34,7 @@ export function WorkflowBar({ currentStep, onNavigate }) {
               <button
                 type="button"
                 onClick={() => onNavigate(item.view)}
-                className="inline-flex items-center gap-space-2 px-space-3 py-space-1 rounded-control text-on-surface-variant hover:text-primary font-label text-label-md whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="inline-flex items-center gap-space-2 px-space-3 py-space-1 rounded-control text-on-surface-variant hover:text-primary hover:bg-surface-container font-label text-label-md whitespace-nowrap shrink-0 cursor-pointer transition-all duration-150"
               >
                 {isCompleted ? (
                   <>

@@ -53,7 +53,7 @@ export function LibraryPage({
         </div>
       </header>
 
-      <div className="flex items-center gap-space-2 px-space-3 py-space-2 rounded-control bg-surface-container border border-outline focus-within:border-primary">
+      <div className="flex items-center gap-space-2 px-space-3 py-space-2 rounded-control bg-surface-container border border-outline shadow-2xs focus-within:border-primary focus-within:ring-2 focus-within:ring-brass-astrolabe/30 transition-all">
         <span
           className="material-symbols-outlined text-[20px] text-on-surface-variant"
           aria-hidden="true"
@@ -82,7 +82,7 @@ export function LibraryPage({
             return (
               <article
                 key={paper.id}
-                className="p-space-5 rounded-card bg-surface-container border border-outline flex flex-col gap-space-3"
+                className="p-space-5 rounded-card bg-surface-container border border-outline shadow-xs hover:shadow-md hover:border-primary/40 transition-all duration-150 flex flex-col gap-space-3"
               >
                 <div className="flex items-start justify-between gap-space-4">
                   <div className="flex items-start gap-space-3 min-w-0">

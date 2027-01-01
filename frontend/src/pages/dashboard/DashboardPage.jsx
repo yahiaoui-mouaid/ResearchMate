@@ -59,7 +59,7 @@ export function DashboardPage({
             key={item.label}
             type="button"
             onClick={item.action}
-            className="text-left p-space-6 rounded-card bg-surface-container border border-outline hover:border-primary transition-colors cursor-pointer flex items-start justify-between gap-space-4"
+            className="text-left p-space-6 rounded-card bg-surface-container border border-outline shadow-xs hover:shadow-md hover:-translate-y-0.5 hover:border-primary transition-all duration-150 cursor-pointer flex items-start justify-between gap-space-4"
           >
             <div>
               <p className="font-label text-label-md text-on-surface-variant">{item.label}</p>
@@ -77,7 +77,7 @@ export function DashboardPage({
         ))}
       </section>
 
-      <section className="p-space-6 rounded-card bg-surface-container-low border border-outline flex flex-col gap-space-3">
+      <section className="p-space-6 rounded-card bg-surface-container-low border border-outline border-t-2 border-t-brass-astrolabe/60 shadow-sm flex flex-col gap-space-3">
         <div className="flex items-center justify-between gap-space-4">
           <span className="font-mono text-mono-sm uppercase tracking-wider text-walnut-desk">
             Active Inquiry
@@ -128,7 +128,7 @@ export function DashboardPage({
             {savedPapers.slice(0, 5).map((paper) => (
               <article
                 key={paper.id}
-                className="p-space-5 rounded-card bg-surface-container border border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-space-4"
+                className="p-space-5 rounded-card bg-surface-container border border-outline shadow-xs hover:shadow-md hover:border-primary/40 transition-all duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-space-4"
               >
                 <div className="min-w-0">
                   <h3 className="font-title text-title-md text-primary">{paper.title}</h3>

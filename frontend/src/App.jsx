@@ -2,6 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { EMPTY_INQUIRY, EMPTY_USER_PROFILE } from './constants';
 import { Sidebar } from './components/layout/Sidebar';
 import { AuthPage } from './pages/auth/AuthPage';
+import { LoginPage } from './pages/auth/LoginPage';
+import { SignupPage } from './pages/auth/SignupPage';
+import {
+  clearStoredTokens,
+  getCurrentUser,
+  getStoredTokens,
+  mapApiUserToProfile,
+} from './services/authApi';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { NewResearchPage } from './pages/new-research/NewResearchPage';
 import { DiscoveryPage } from './pages/discovery/DiscoveryPage';
@@ -11,12 +19,12 @@ import { ComparePage } from './pages/compare/ComparePage';
 import { ReportsPage } from './pages/reports/ReportsPage';
 import { SettingsPage } from './pages/settings/SettingsPage';
 
-const LEGACY_STORAGE_KEY = 'researchmate_state_v2';
-const STORAGE_KEY = 'researchmate_state_v3';
+const LEGACY_STORAGE_KEYS = ['researchmate_state_v2', 'researchmate_state_v3'];
+const STORAGE_KEY = 'researchmate_state_v4';
 
 function loadState() {
   try {
-    window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+    LEGACY_STORAGE_KEYS.forEach((key) => window.localStorage.removeItem(key));
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     return JSON.parse(raw);
@@ -31,7 +39,12 @@ export default function App() {
   const [activeView, setActiveView] = useState('new-research');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [user, setUser] = useState(saved?.user ?? EMPTY_USER_PROFILE);
+  const [user, setUser] = useState(() => ({
+    ...EMPTY_USER_PROFILE,
+    defaultCitationStyle: saved?.userPrefs?.defaultCitationStyle ?? EMPTY_USER_PROFILE.defaultCitationStyle,
+    defaultExportFormat: saved?.userPrefs?.defaultExportFormat ?? EMPTY_USER_PROFILE.defaultExportFormat,
+    autoSaveDrafts: saved?.userPrefs?.autoSaveDrafts ?? EMPTY_USER_PROFILE.autoSaveDrafts,
+  }));
   const [inquiry, setInquiry] = useState(saved?.inquiry ?? EMPTY_INQUIRY);
   const [papers, setPapers] = useState(saved?.papers ?? []);
   const [totalEstimated, setTotalEstimated] = useState(saved?.totalEstimated ?? 0);
@@ -41,6 +54,32 @@ export default function App() {
   const [groundedSources, setGroundedSources] = useState([]);
   const [comparison, setComparison] = useState(saved?.comparison ?? null);
   const [report, setReport] = useState(saved?.report ?? null);
+
+  useEffect(() => {
+    const tokens = getStoredTokens();
+    if (!tokens?.access) return;
+    let cancelled = false;
+    getCurrentUser()
+      .then((apiUser) => {
+        if (!cancelled) {
+          setUser((prev) => mapApiUserToProfile(apiUser, prev));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          clearStoredTokens();
+          setUser((prev) => ({
+            ...EMPTY_USER_PROFILE,
+            defaultCitationStyle: prev.defaultCitationStyle,
+            defaultExportFormat: prev.defaultExportFormat,
+            autoSaveDrafts: prev.autoSaveDrafts,
+          }));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState(null);
@@ -62,7 +101,11 @@ export default function App() {
       window.localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
-          user,
+          userPrefs: {
+            defaultCitationStyle: user.defaultCitationStyle,
+            defaultExportFormat: user.defaultExportFormat,
+            autoSaveDrafts: user.autoSaveDrafts,
+          },
           inquiry,
           papers,
           totalEstimated,
@@ -315,9 +358,18 @@ export default function App() {
     });
   };
 
+  const handleSignOut = () => {
+    clearStoredTokens();
+    setUser((prev) => ({
+      ...EMPTY_USER_PROFILE,
+      defaultCitationStyle: prev.defaultCitationStyle,
+      defaultExportFormat: prev.defaultExportFormat,
+      autoSaveDrafts: prev.autoSaveDrafts,
+    }));
+  };
+
   const handleResetWorkspace = () => {
     window.localStorage.removeItem(STORAGE_KEY);
-    setUser(EMPTY_USER_PROFILE);
     setInquiry(EMPTY_INQUIRY);
     setPapers([]);
     setTotalEstimated(0);
@@ -331,6 +383,34 @@ export default function App() {
     setAnalysisPaper(null);
     setActiveView('new-research');
   };
+
+  if (activeView === 'login') {
+    return (
+      <LoginPage
+        user={user}
+        onSignIn={(nextUser) => {
+          setUser(nextUser);
+          setActiveView('overview');
+        }}
+        onSwitchToSignup={() => setActiveView('signup')}
+        onCancel={() => setActiveView('new-research')}
+      />
+    );
+  }
+
+  if (activeView === 'signup') {
+    return (
+      <SignupPage
+        user={user}
+        onSignIn={(nextUser) => {
+          setUser(nextUser);
+          setActiveView('overview');
+        }}
+        onSwitchToLogin={() => setActiveView('login')}
+        onCancel={() => setActiveView('new-research')}
+      />
+    );
+  }
 
   if (activeView === 'auth') {
     return (
@@ -459,6 +539,9 @@ export default function App() {
           <SettingsPage
             user={user}
             onUpdateUser={setUser}
+            onSignOut={handleSignOut}
+            onOpenLogin={() => setActiveView('login')}
+            onOpenSignup={() => setActiveView('signup')}
             onResetWorkspace={handleResetWorkspace}
           />
         )}

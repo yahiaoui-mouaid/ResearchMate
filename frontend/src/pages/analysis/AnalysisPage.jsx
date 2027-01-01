@@ -65,7 +65,7 @@ export function AnalysisPage({
         <p className="font-body text-body-md text-on-surface-variant">{paper.authors}</p>
       </header>
 
-      <section className="p-space-6 rounded-card bg-surface-container-low border border-outline flex flex-col gap-space-2">
+      <section className="p-space-6 rounded-card bg-surface-container-low border border-outline border-t-2 border-t-brass-astrolabe/60 shadow-sm flex flex-col gap-space-2">
         <h2 className="font-title text-title-md text-primary">Abstract</h2>
         <p className="font-body text-body-md text-on-surface">
           {paper.abstract || paper.summary || 'No abstract available for this paper.'}
@@ -95,14 +95,14 @@ export function AnalysisPage({
 
       {!loading && analysis && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-space-4">
-          <div className="p-space-6 rounded-card bg-surface-container border border-outline md:col-span-2">
+          <div className="p-space-6 rounded-card bg-surface-container border border-outline shadow-sm md:col-span-2">
             <h2 className="font-title text-title-md text-primary">Research Question</h2>
             <p className="font-body text-body-md text-on-surface mt-space-2">
               {analysis.researchQuestion}
             </p>
           </div>
 
-          <div className="p-space-6 rounded-card bg-surface-container border border-outline md:col-span-2">
+          <div className="p-space-6 rounded-card bg-surface-container border border-outline shadow-sm md:col-span-2">
             <h2 className="font-title text-title-md text-primary">Methodology</h2>
             <p className="font-body text-body-md text-on-surface mt-space-2">
               {analysis.methodology}
@@ -117,7 +117,7 @@ export function AnalysisPage({
           ].map((block) => (
             <div
               key={block.title}
-              className="p-space-6 rounded-card bg-surface-container border border-outline"
+              className="p-space-6 rounded-card bg-surface-container border border-outline shadow-sm"
             >
               <h3 className="font-title text-title-md text-primary">{block.title}</h3>
               <ul className="mt-space-3 list-disc pl-space-6 flex flex-col gap-space-2 font-body text-body-md text-on-surface">

@@ -51,13 +51,13 @@ export function Sidebar({
         aria-label="Primary Navigation"
         className={`${
           mobileOpen ? 'flex' : 'hidden'
-        } lg:flex lg:w-[260px] lg:shrink-0 bg-primary text-on-primary lg:min-h-screen flex-col justify-between border-r border-brass-astrolabe/20 no-print`}
+        } lg:flex lg:w-[260px] lg:shrink-0 bg-gradient-to-b from-[#0D2C54] via-[#0B2547] to-[#081C36] text-on-primary lg:min-h-screen flex-col justify-between border-r border-brass-astrolabe/25 shadow-lg shadow-ocean-atlas/15 no-print`}
       >
         <div className="flex flex-col gap-space-6 p-space-6">
           <button
             type="button"
             onClick={() => handleNav('new-research')}
-            className="bg-ivory rounded-card p-space-4 border border-brass-astrolabe/35 flex items-center justify-center cursor-pointer hover:opacity-95 transition-opacity"
+            className="bg-ivory rounded-card p-space-4 border border-brass-astrolabe/40 shadow-sm hover:shadow-md flex items-center justify-center cursor-pointer hover:opacity-95 transition-all duration-150"
           >
             <Logo />
           </button>
@@ -71,10 +71,10 @@ export function Sidebar({
                   type="button"
                   onClick={() => handleNav(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative flex items-center gap-space-3 px-space-3 py-space-3 rounded-control font-label text-label-lg transition-colors duration-150 ease-out text-left w-full whitespace-nowrap cursor-pointer ${
+                  className={`relative flex items-center gap-space-3 px-space-3 py-space-3 rounded-control font-label text-label-lg transition-all duration-150 ease-out text-left w-full whitespace-nowrap cursor-pointer ${
                     isActive
-                      ? 'bg-ocean-atlas-active text-on-primary'
-                      : 'text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover'
+                      ? 'bg-ocean-atlas-active/95 text-on-primary shadow-xs ring-1 ring-brass-astrolabe/25'
+                      : 'text-on-primary/80 hover:text-on-primary hover:bg-ocean-atlas-hover/80'
                   }`}
                 >
                   {isActive && (
@@ -104,8 +104,19 @@ export function Sidebar({
             onClick={() => handleNav('settings')}
             className="flex items-center gap-space-3 min-w-0 text-left cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-full bg-ocean-atlas-active border border-brass-astrolabe/45 flex items-center justify-center shrink-0">
-              <span className="font-label text-label-md text-brass-astrolabe">{user.initials}</span>
+            <div className="w-9 h-9 rounded-full bg-ocean-atlas-active border border-brass-astrolabe/50 shadow-xs flex items-center justify-center shrink-0">
+              {user.initials ? (
+                <span className="font-label text-label-md text-brass-astrolabe">
+                  {user.initials}
+                </span>
+              ) : (
+                <span
+                  className="material-symbols-outlined text-[18px] text-brass-astrolabe"
+                  aria-hidden="true"
+                >
+                  person
+                </span>
+              )}
             </div>
             <div className="flex flex-col min-w-0">
               <span className="font-label text-label-lg text-on-primary truncate">{user.name}</span>

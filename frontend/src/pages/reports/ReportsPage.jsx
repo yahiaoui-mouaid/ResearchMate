@@ -151,7 +151,7 @@ export function ReportsPage({
   return (
     <div className="min-h-screen bg-[#F5F7FA] flex flex-col">
       {/* Slim Top Breadcrumb & Quick Search Bar */}
-      <div className="bg-white border-b border-[#E5E9F0] px-6 lg:px-10 h-16 flex items-center justify-between gap-4 no-print">
+      <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-[#E5E9F0] shadow-2xs px-6 lg:px-10 h-16 flex items-center justify-between gap-4 no-print">
         <nav
           aria-label="Breadcrumb"
           className="flex items-center gap-2 text-[14px] whitespace-nowrap"
@@ -304,7 +304,7 @@ export function ReportsPage({
         )}
 
         {/* White Academic Report Sheet */}
-        <article className="bg-white border border-[#E2E8F0] rounded-xl px-6 sm:px-14 py-10 sm:py-12 flex flex-col gap-9 print:border-0 print:p-0 print:rounded-none">
+        <article className="bg-white border border-[#E2E8F0] rounded-xl shadow-md shadow-slate-900/5 px-6 sm:px-14 py-10 sm:py-12 flex flex-col gap-9 print:border-0 print:shadow-none print:p-0 print:rounded-none">
           {/* Document Header */}
           <header className="flex flex-col gap-3 pb-7 border-b border-[#E5E9F0]">
             <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#4F46E5]">
@@ -367,7 +367,7 @@ export function ReportsPage({
               {overviews.map((item, idx) => (
                 <div
                   key={item.paperId || idx}
-                  className="bg-[#F3F5F8] border border-[#E5E9F0] rounded-lg p-4 flex flex-col gap-1.5"
+                  className="bg-[#F3F5F8] border border-[#E5E9F0] hover:border-[#CBD5E1] hover:shadow-xs rounded-lg p-4 flex flex-col gap-1.5 transition-all"
                 >
                   <span className="font-mono text-[12px] text-[#475569] tabular-nums">
                     {item.citation}

@@ -84,7 +84,7 @@ export function DiscoveryPage({
       </header>
 
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-space-3">
-        <div className="flex-1 flex items-center gap-space-2 px-space-3 py-space-2 rounded-control bg-surface-container border border-outline focus-within:border-primary">
+        <div className="flex-1 flex items-center gap-space-2 px-space-3 py-space-2 rounded-control bg-surface-container border border-outline shadow-2xs focus-within:border-primary focus-within:ring-2 focus-within:ring-brass-astrolabe/30 transition-all">
           <span
             className="material-symbols-outlined text-[20px] text-on-surface-variant"
             aria-hidden="true"
@@ -128,7 +128,7 @@ export function DiscoveryPage({
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-4 p-space-4 rounded-card bg-surface-container-low border-2 border-brass-astrolabe/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-4 p-space-4 rounded-card bg-gradient-to-r from-surface-container-low to-ivory border-2 border-brass-astrolabe/60 shadow-sm">
         <div className="flex items-center gap-space-3">
           <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-on-primary font-mono text-mono-md tabular-nums shrink-0">
             {selectedCount}
@@ -203,12 +203,12 @@ export function DiscoveryPage({
                 <article
                   key={paper.id}
                   onClick={() => onSelectActivePaper(paper.id)}
-                  className={`rounded-card p-space-6 flex flex-col gap-space-3 transition-colors duration-150 ease-out cursor-pointer ${
+                  className={`rounded-card p-space-6 flex flex-col gap-space-3 transition-all duration-150 ease-out cursor-pointer ${
                     isSelected
-                      ? 'bg-surface-container border-2 border-primary'
+                      ? 'bg-surface-container border-2 border-primary shadow-sm ring-1 ring-primary/10'
                       : isActive
-                        ? 'bg-surface-container border border-brass-astrolabe'
-                        : 'bg-surface-container-low border border-outline hover:border-primary/40'
+                        ? 'bg-surface-container border border-brass-astrolabe shadow-sm'
+                        : 'bg-surface-container-low border border-outline shadow-2xs hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-space-2">
@@ -314,7 +314,7 @@ export function DiscoveryPage({
         </div>
 
         {activePaper && (
-          <aside className="lg:col-span-5 lg:sticky lg:top-space-6 bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col gap-space-4">
+          <aside className="lg:col-span-5 lg:sticky lg:top-space-6 bg-surface-container-low border border-outline border-t-2 border-t-brass-astrolabe/60 rounded-card shadow-sm p-space-6 flex flex-col gap-space-4">
             <div className="flex flex-wrap items-center justify-between gap-space-2 pb-space-3 border-b border-outline">
               <span className="font-label text-label-md text-walnut-desk">Paper Details</span>
               <span className="font-mono text-mono-sm text-on-surface-variant truncate">

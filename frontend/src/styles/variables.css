@@ -88,15 +88,54 @@
   html,
   body {
     background-color: var(--color-surface);
+    background-image:
+      radial-gradient(ellipse at top left, rgba(250, 248, 242, 0.72), transparent 55%),
+      radial-gradient(ellipse at bottom right, rgba(204, 172, 89, 0.12), transparent 50%);
+    background-attachment: fixed;
     color: var(--color-on-surface);
     font-family: var(--font-body);
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: rgba(204, 172, 89, 0.32);
+    color: var(--ocean-atlas);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--brass-astrolabe);
+    outline-offset: 2px;
   }
 
   h1,
   h2,
   h3 {
     text-wrap: balance;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--parchment);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-warm);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
   }
 }
 

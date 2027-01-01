@@ -64,7 +64,7 @@ export function NewResearchPage({
           type="button"
           onClick={onSearchLiterature}
           disabled={searching}
-          className="inline-flex items-center justify-center gap-space-2 px-space-4 py-space-3 rounded-control bg-primary text-on-primary font-label text-label-lg hover:bg-ocean-atlas-hover disabled:opacity-60 transition-colors duration-150 ease-out shrink-0 whitespace-nowrap cursor-pointer"
+          className="inline-flex items-center justify-center gap-space-2 px-space-4 py-space-3 rounded-control bg-primary text-on-primary font-label text-label-lg hover:bg-ocean-atlas-hover shadow-sm hover:shadow-md active:scale-[0.99] disabled:opacity-60 transition-all duration-150 ease-out shrink-0 whitespace-nowrap cursor-pointer"
         >
           <span
             className={`material-symbols-outlined text-[18px] ${searching ? 'animate-spin' : ''}`}
@@ -79,7 +79,7 @@ export function NewResearchPage({
       <AlertBanner variant="error" message={searchError} />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-8 items-start">
-        <section className="lg:col-span-7 bg-surface-container-low border border-outline rounded-card p-space-6 flex flex-col gap-space-6">
+        <section className="lg:col-span-7 bg-surface-container-low border border-outline border-t-2 border-t-brass-astrolabe/60 rounded-card shadow-sm p-space-6 flex flex-col gap-space-6">
           <div className="flex flex-col gap-space-2">
             <label htmlFor="research-topic" className="font-label text-label-lg text-primary">
               Research Topic
@@ -249,7 +249,7 @@ export function NewResearchPage({
                     onInspectPaper(paper.id);
                     onNavigate('discovery');
                   }}
-                  className="bg-surface-container border border-outline hover:border-primary/50 rounded-card p-space-4 flex flex-col gap-space-2 cursor-pointer transition-colors"
+                  className="bg-surface-container border border-outline hover:border-primary/50 rounded-card shadow-xs hover:shadow-md hover:-translate-y-0.5 p-space-4 flex flex-col gap-space-2 cursor-pointer transition-all duration-150"
                 >
                   <div className="flex items-center justify-between gap-space-2">
                     <span className="font-mono text-mono-sm text-walnut-desk tabular-nums">
@@ -271,7 +271,7 @@ export function NewResearchPage({
           <button
             type="button"
             onClick={() => onNavigate('discovery')}
-            className="inline-flex items-center justify-center gap-space-2 px-space-4 py-space-3 rounded-control bg-surface-container-low border border-primary/30 text-primary font-label text-label-lg hover:border-primary transition-colors duration-150 ease-out cursor-pointer"
+            className="inline-flex items-center justify-center gap-space-2 px-space-4 py-space-3 rounded-control bg-surface-container-low border border-primary/30 text-primary font-label text-label-lg hover:border-primary hover:bg-surface-container shadow-xs hover:shadow-sm transition-all duration-150 ease-out cursor-pointer"
           >
             <span>Open Full Discovery Results</span>
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
