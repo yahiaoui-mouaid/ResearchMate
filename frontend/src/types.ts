@@ -260,3 +260,13 @@ export interface WorkflowStepCompletion {
   3: boolean;
   4: boolean;
 }
+
+export interface ProjectSnapshot {
+  papers: Paper[];
+  selectedCompareIds: string[];
+  comparisonSynthesis: ComparisonSynthesis;
+  reports: ResearchReport[];
+  researchPlan: ResearchPlanUI | null;
+  agentTrace: WorkflowStepRecordUI[];
+  agentWarnings: string[];
+}

@@ -20,6 +20,7 @@ import { LogoPlaque } from './LogoPlaque';
 interface SidebarProps {
   currentRoute: AppRoute;
   onNavigate: (route: AppRoute) => void;
+  onStartNewResearch: () => void;
   user: UserProfile;
   savedCount: number;
   selectedCompareCount: number;
@@ -51,6 +52,7 @@ const PRIMARY_NAV: Array<{
 export function Sidebar({
   currentRoute,
   onNavigate,
+  onStartNewResearch,
   user,
   savedCount,
   selectedCompareCount,
@@ -142,7 +144,11 @@ export function Sidebar({
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => handleNav('new-research')}
+            onClick={() => {
+              setMobileOpen(false);
+              setAccountMenuOpen(false);
+              onStartNewResearch();
+            }}
             className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brass-astrolabe text-primary font-label text-[12px] font-semibold hover:bg-brass-astrolabe-soft transition-editorial shadow-xs cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />

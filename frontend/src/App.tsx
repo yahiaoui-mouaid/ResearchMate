@@ -6,6 +6,7 @@ import {
   ComparisonSynthesis,
   Paper,
   PaperAnalysis,
+  ProjectSnapshot,
   ReadingStatus,
   ResearchPlanUI,
   ResearchProject,
@@ -70,6 +71,7 @@ function loadStoredAgentJob(): AgentJobState | null {
 interface PersistedWorkspace {
   user: UserProfile;
   projects: ResearchProject[];
+  projectSnapshots: Record<string, ProjectSnapshot>;
   papers: Paper[];
   collections: string[];
   reports: ResearchReport[];
@@ -91,6 +93,7 @@ function loadWorkspace(): PersistedWorkspace {
         return {
           user: { ...DEFAULT_USER_PROFILE, ...parsed.user },
           projects: parsed.projects,
+          projectSnapshots: parsed.projectSnapshots || {},
           papers: parsed.papers,
           collections: parsed.collections || INITIAL_COLLECTIONS,
           reports: parsed.reports || INITIAL_REPORTS,
@@ -109,6 +112,7 @@ function loadWorkspace(): PersistedWorkspace {
   return {
     user: DEFAULT_USER_PROFILE,
     projects: INITIAL_PROJECTS,
+    projectSnapshots: {},
     papers: INITIAL_PAPERS,
     collections: INITIAL_COLLECTIONS,
     reports: INITIAL_REPORTS,
@@ -118,6 +122,95 @@ function loadWorkspace(): PersistedWorkspace {
     researchPlan: null,
     agentTrace: [],
     agentWarnings: [],
+  };
+}
+
+function hasWorkspaceData(ws: PersistedWorkspace): boolean {
+  const proj = ws.projects.find((p) => p.id === ws.activeProjectId);
+  return Boolean(
+    (proj && proj.title.trim().length > 0) ||
+      ws.papers.length > 0 ||
+      ws.reports.length > 0 ||
+      ws.researchPlan ||
+      ws.comparisonSynthesis.similarities.trim()
+  );
+}
+
+function buildSnapshotFromWorkspace(ws: PersistedWorkspace): ProjectSnapshot {
+  return {
+    papers: ws.papers,
+    selectedCompareIds: ws.selectedCompareIds,
+    comparisonSynthesis: ws.comparisonSynthesis,
+    reports: ws.reports,
+    researchPlan: ws.researchPlan || null,
+    agentTrace: ws.agentTrace || [],
+    agentWarnings: ws.agentWarnings || [],
+  };
+}
+
+function deriveProjectStatus(ws: PersistedWorkspace): ResearchProject['status'] {
+  if (ws.reports.length > 0) return 'Report Drafted';
+  if (ws.comparisonSynthesis.similarities.trim() || ws.papers.length >= 2) {
+    return 'Active Synthesis';
+  }
+  return 'Literature Review';
+}
+
+function saveActiveIntoSnapshots(ws: PersistedWorkspace): {
+  projects: ResearchProject[];
+  projectSnapshots: Record<string, ProjectSnapshot>;
+} {
+  if (!hasWorkspaceData(ws)) {
+    return { projects: ws.projects, projectSnapshots: ws.projectSnapshots };
+  }
+  const snap = buildSnapshotFromWorkspace(ws);
+  const existing = ws.projects.find((p) => p.id === ws.activeProjectId);
+  const today = new Date().toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+
+  if (existing) {
+    const updatedProjects = ws.projects.map((p) =>
+      p.id === existing.id
+        ? {
+            ...p,
+            paperCount: ws.papers.length,
+            status: deriveProjectStatus(ws),
+          }
+        : p
+    );
+    return {
+      projects: updatedProjects,
+      projectSnapshots: {
+        ...ws.projectSnapshots,
+        [existing.id]: snap,
+      },
+    };
+  }
+
+  const fallbackTitle =
+    ws.researchPlan?.original_topic ||
+    ws.reports[0]?.topic ||
+    ws.papers[0]?.title ||
+    'Untitled Research';
+  const createdId = ws.activeProjectId || `proj-${Date.now()}`;
+  const createdProject: ResearchProject = {
+    ...EMPTY_PROJECT,
+    id: createdId,
+    title: fallbackTitle,
+    keywords: ws.researchPlan?.main_keywords || [],
+    dateLabel: today,
+    status: deriveProjectStatus(ws),
+    paperCount: ws.papers.length,
+  };
+  return {
+    projects: [createdProject, ...ws.projects],
+    projectSnapshots: {
+      ...ws.projectSnapshots,
+      [createdId]: snap,
+    },
   };
 }
 
@@ -234,17 +327,78 @@ export default function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const activeProject =
-    workspace.projects.find((p) => p.id === workspace.activeProjectId) ||
-    workspace.projects[0] ||
-    EMPTY_PROJECT;
+  const activeProject: ResearchProject =
+    workspace.projects.find((p) => p.id === workspace.activeProjectId) || {
+      ...EMPTY_PROJECT,
+      id: workspace.activeProjectId || EMPTY_PROJECT.id,
+    };
+
+  // Merge active workspace snapshot with persisted snapshots so Overview & Library always see everything
+  const effectiveSnapshots: Record<string, ProjectSnapshot> = {
+    ...workspace.projectSnapshots,
+    ...(workspace.projects.some((p) => p.id === workspace.activeProjectId)
+      ? { [workspace.activeProjectId]: buildSnapshotFromWorkspace(workspace) }
+      : {}),
+  };
+
+  const allWorkspacePapers: Paper[] = (() => {
+    const byId = new Map<string, Paper>();
+    workspace.papers.forEach((p) => byId.set(p.id, p));
+    Object.values(workspace.projectSnapshots).forEach((snap) => {
+      snap.papers.forEach((p) => {
+        if (!byId.has(p.id)) byId.set(p.id, p);
+      });
+    });
+    return Array.from(byId.values());
+  })();
 
   const activePaper =
-    workspace.papers.find((p) => p.id === activePaperId) || workspace.papers[0] || null;
+    allWorkspacePapers.find((p) => p.id === activePaperId) || allWorkspacePapers[0] || null;
 
-  const handleOpenProject = (project: ResearchProject) => {
-    setWorkspace((prev) => ({ ...prev, activeProjectId: project.id }));
-    navigate('discovery');
+  const handleStartNewResearch = useCallback(() => {
+    setWorkspace((prev) => {
+      const { projects, projectSnapshots } = saveActiveIntoSnapshots(prev);
+      const freshId = `draft-${Date.now()}`;
+      return {
+        ...prev,
+        projects,
+        projectSnapshots,
+        activeProjectId: freshId,
+        papers: [],
+        selectedCompareIds: [],
+        comparisonSynthesis: INITIAL_COMPARISON_SYNTHESIS,
+        reports: [],
+        researchPlan: null,
+        agentTrace: [],
+        agentWarnings: [],
+      };
+    });
+    setActivePaperId('');
+    navigate('new-research');
+  }, [navigate]);
+
+  const handleOpenProject = (project: ResearchProject, targetRoute: AppRoute = 'discovery') => {
+    setWorkspace((prev) => {
+      if (prev.activeProjectId === project.id) {
+        return prev;
+      }
+      const { projects, projectSnapshots } = saveActiveIntoSnapshots(prev);
+      const restored = projectSnapshots[project.id];
+      return {
+        ...prev,
+        projects,
+        projectSnapshots,
+        activeProjectId: project.id,
+        papers: restored?.papers || [],
+        selectedCompareIds: restored?.selectedCompareIds || [],
+        comparisonSynthesis: restored?.comparisonSynthesis || INITIAL_COMPARISON_SYNTHESIS,
+        reports: restored?.reports || [],
+        researchPlan: restored?.researchPlan || null,
+        agentTrace: restored?.agentTrace || [],
+        agentWarnings: restored?.agentWarnings || [],
+      };
+    });
+    navigate(targetRoute);
   };
 
   const handleOpenPaper = (paperId: string) => {
@@ -323,14 +477,23 @@ export default function App() {
 
   const handleToggleSavePaper = (paperId: string) => {
     let savedNow = false;
-    setWorkspace((prev) => ({
-      ...prev,
-      papers: prev.papers.map((p) => {
+    const toggleList = (list: Paper[]) =>
+      list.map((p) => {
         if (p.id !== paperId) return p;
         savedNow = !p.saved;
         return { ...p, saved: savedNow, savedAt: savedNow ? 'Today' : undefined };
-      }),
-    }));
+      });
+    setWorkspace((prev) => {
+      const nextSnapshots: Record<string, ProjectSnapshot> = {};
+      for (const [pid, snap] of Object.entries(prev.projectSnapshots)) {
+        nextSnapshots[pid] = { ...snap, papers: toggleList(snap.papers) };
+      }
+      return {
+        ...prev,
+        papers: toggleList(prev.papers),
+        projectSnapshots: nextSnapshots,
+      };
+    });
     notify(
       savedNow ? 'Paper saved to My Library.' : 'Paper removed from My Library.',
       savedNow ? 'success' : 'info'
@@ -338,24 +501,30 @@ export default function App() {
   };
 
   const handleUpdateReadingStatus = (paperId: string, status: ReadingStatus) => {
-    setWorkspace((prev) => ({
-      ...prev,
-      papers: prev.papers.map((p) =>
-        p.id === paperId ? { ...p, readingStatus: status } : p
-      ),
-    }));
+    const updateList = (list: Paper[]) =>
+      list.map((p) => (p.id === paperId ? { ...p, readingStatus: status } : p));
+    setWorkspace((prev) => {
+      const nextSnapshots: Record<string, ProjectSnapshot> = {};
+      for (const [pid, snap] of Object.entries(prev.projectSnapshots)) {
+        nextSnapshots[pid] = { ...snap, papers: updateList(snap.papers) };
+      }
+      return {
+        ...prev,
+        papers: updateList(prev.papers),
+        projectSnapshots: nextSnapshots,
+      };
+    });
     notify(`Reading status set to ${status}.`, 'info');
   };
 
   const handleUpdateAnalysis = (paperId: string, analysis: PaperAnalysis) => {
-    setWorkspace((prev) => ({
-      ...prev,
-      papers: prev.papers.map((p) =>
+    const updateList = (list: Paper[]) =>
+      list.map((p) =>
         p.id === paperId
           ? {
               ...p,
               analysis,
-              analysisStatus: 'Analyzed',
+              analysisStatus: 'Analyzed' as const,
               comparisonProfile: {
                 ...p.comparisonProfile,
                 methodology: analysis.methodology,
@@ -365,8 +534,18 @@ export default function App() {
               },
             }
           : p
-      ),
-    }));
+      );
+    setWorkspace((prev) => {
+      const nextSnapshots: Record<string, ProjectSnapshot> = {};
+      for (const [pid, snap] of Object.entries(prev.projectSnapshots)) {
+        nextSnapshots[pid] = { ...snap, papers: updateList(snap.papers) };
+      }
+      return {
+        ...prev,
+        papers: updateList(prev.papers),
+        projectSnapshots: nextSnapshots,
+      };
+    });
   };
 
   const handleAddCollection = (name: string) => {
@@ -571,20 +750,36 @@ export default function App() {
             },
             ...prev.projects,
           ];
+      const targetProjectId = existingProject ? existingProject.id : nextProjects[0].id;
+      const mergedPapers = [...uniqueNew, ...prev.papers];
+      const nextSelected =
+        convertedPapers.length >= 2
+          ? convertedPapers.slice(0, 5).map((p) => p.id)
+          : prev.selectedCompareIds;
+      const nextReports = [newReport, ...prev.reports];
       return {
         ...prev,
         projects: nextProjects,
-        activeProjectId: existingProject ? existingProject.id : nextProjects[0].id,
-        papers: [...uniqueNew, ...prev.papers],
-        selectedCompareIds:
-          convertedPapers.length >= 2
-            ? convertedPapers.slice(0, 5).map((p) => p.id)
-            : prev.selectedCompareIds,
+        activeProjectId: targetProjectId,
+        papers: mergedPapers,
+        selectedCompareIds: nextSelected,
         comparisonSynthesis: nextComparison,
-        reports: [newReport, ...prev.reports],
+        reports: nextReports,
         researchPlan: result.research_plan,
         agentTrace: result.trace,
         agentWarnings: result.warnings,
+        projectSnapshots: {
+          ...prev.projectSnapshots,
+          [targetProjectId]: {
+            papers: mergedPapers,
+            selectedCompareIds: nextSelected,
+            comparisonSynthesis: nextComparison,
+            reports: nextReports,
+            researchPlan: result.research_plan,
+            agentTrace: result.trace,
+            agentWarnings: result.warnings,
+          },
+        },
       };
     });
 
@@ -609,6 +804,7 @@ export default function App() {
     setWorkspace({
       user: DEFAULT_USER_PROFILE,
       projects: INITIAL_PROJECTS,
+      projectSnapshots: {},
       papers: INITIAL_PAPERS,
       collections: INITIAL_COLLECTIONS,
       reports: INITIAL_REPORTS,
@@ -745,7 +941,7 @@ export default function App() {
     };
   }, [activeJobId, activeJobStatus, notify]);
 
-  const savedCount = workspace.papers.filter((p) => p.saved).length;
+  const savedCount = allWorkspacePapers.filter((p) => p.saved).length;
 
   const completedSteps: WorkflowStepCompletion = {
     1: Boolean(
@@ -802,6 +998,7 @@ export default function App() {
       <Sidebar
         currentRoute={currentRoute}
         onNavigate={navigate}
+        onStartNewResearch={handleStartNewResearch}
         user={workspace.user}
         savedCount={savedCount}
         selectedCompareCount={workspace.selectedCompareIds.length}
@@ -811,9 +1008,12 @@ export default function App() {
         {currentRoute === 'overview' && (
           <OverviewDashboard
             projects={workspace.projects}
-            papers={workspace.papers}
+            activeProjectId={workspace.activeProjectId}
+            projectSnapshots={effectiveSnapshots}
+            papers={allWorkspacePapers}
             reports={workspace.reports}
             onNavigate={navigate}
+            onStartNewResearch={handleStartNewResearch}
             onOpenProject={handleOpenProject}
             onOpenPaper={handleOpenPaper}
             onToggleArchiveProject={handleToggleArchiveProject}
@@ -822,6 +1022,7 @@ export default function App() {
 
         {currentRoute === 'new-research' && (
           <NewResearchView
+            key={activeProject.id}
             activeProject={activeProject}
             papers={workspace.papers}
             researchPlan={workspace.researchPlan || null}
@@ -841,6 +1042,7 @@ export default function App() {
 
         {currentRoute === 'discovery' && (
           <ResearchDiscoveryView
+            key={activeProject.id}
             activeProject={activeProject}
             projects={workspace.projects}
             papers={workspace.papers}
@@ -860,6 +1062,7 @@ export default function App() {
 
         {currentRoute === 'compare' && (
           <ComparePapersView
+            key={activeProject.id}
             papers={workspace.papers}
             selectedCompareIds={workspace.selectedCompareIds}
             completedSteps={completedSteps}
@@ -874,6 +1077,7 @@ export default function App() {
 
         {currentRoute === 'reports' && (
           <ResearchReportsView
+            key={`${activeProject.id}-${workspace.reports[0]?.id || 'empty'}`}
             activeProject={activeProject}
             papers={workspace.papers}
             selectedCompareIds={workspace.selectedCompareIds}
@@ -887,7 +1091,7 @@ export default function App() {
 
         {currentRoute === 'library' && (
           <MyLibraryView
-            papers={workspace.papers}
+            papers={allWorkspacePapers}
             collections={workspace.collections}
             citationStyle={workspace.user.citationStyle}
             onAddCollection={handleAddCollection}
