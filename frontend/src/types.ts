@@ -253,3 +253,10 @@ export interface AgentJobState {
   trace: WorkflowStepRecordUI[];
   error?: string | null;
 }
+
+export interface WorkflowStepCompletion {
+  1: boolean;
+  2: boolean;
+  3: boolean;
+  4: boolean;
+}

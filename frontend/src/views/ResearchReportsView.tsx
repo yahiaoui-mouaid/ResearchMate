@@ -14,7 +14,7 @@ import {
   Download,
   BookMarked,
 } from 'lucide-react';
-import { AppRoute, Paper, ResearchProject, ResearchReport } from '../types';
+import { AppRoute, Paper, ResearchProject, ResearchReport, WorkflowStepCompletion } from '../types';
 import { WorkflowBar } from '../components/WorkflowBar';
 import { getDoiUrl } from '../utils/citations';
 
@@ -22,6 +22,7 @@ interface ResearchReportsViewProps {
   activeProject: ResearchProject;
   papers: Paper[];
   selectedCompareIds: string[];
+  completedSteps: WorkflowStepCompletion;
   reports: ResearchReport[];
   onSaveReport: (report: ResearchReport) => void;
   onNavigate: (route: AppRoute) => void;
@@ -42,6 +43,7 @@ export function ResearchReportsView({
   activeProject,
   papers,
   selectedCompareIds,
+  completedSteps,
   reports,
   onSaveReport,
   onNavigate,
@@ -222,7 +224,7 @@ export function ResearchReportsView({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
-      <WorkflowBar currentStep={4} onNavigate={onNavigate} />
+      <WorkflowBar currentStep={4} completedSteps={completedSteps} onNavigate={onNavigate} />
 
       {/* Compact Publishing Studio Toolbar */}
       <header className="no-print surface-ivory rounded-3xl p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-t-4 border-t-brass-astrolabe">

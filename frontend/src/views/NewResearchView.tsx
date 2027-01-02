@@ -19,6 +19,7 @@ import {
   Paper,
   ResearchPlanUI,
   ResearchProject,
+  WorkflowStepCompletion,
   WorkflowStepRecordUI,
 } from '../types';
 import { WorkflowBar } from '../components/WorkflowBar';
@@ -133,6 +134,7 @@ interface NewResearchViewProps {
   activeProject: ResearchProject;
   papers: Paper[];
   researchPlan: ResearchPlanUI | null;
+  completedSteps: WorkflowStepCompletion;
   agentJob: AgentJobState | null;
   onStartFullAgent: (params: {
     topic: string;
@@ -154,6 +156,7 @@ export function NewResearchView({
   activeProject,
   papers,
   researchPlan,
+  completedSteps,
   agentJob,
   onStartFullAgent,
   onDismissAgentJob,
@@ -307,7 +310,7 @@ export function NewResearchView({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
-      <WorkflowBar currentStep={1} onNavigate={onNavigate} />
+      <WorkflowBar currentStep={1} completedSteps={completedSteps} onNavigate={onNavigate} />
 
       {/* Main 2-Column Studio Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

@@ -10,12 +10,13 @@ import {
   CheckCircle2,
   Scale,
 } from 'lucide-react';
-import { AppRoute, ComparisonSynthesis, Paper } from '../types';
+import { AppRoute, ComparisonSynthesis, Paper, WorkflowStepCompletion } from '../types';
 import { WorkflowBar } from '../components/WorkflowBar';
 
 interface ComparePapersViewProps {
   papers: Paper[];
   selectedCompareIds: string[];
+  completedSteps: WorkflowStepCompletion;
   synthesis: ComparisonSynthesis;
   onUpdateSynthesis: (next: ComparisonSynthesis) => void;
   onNavigate: (route: AppRoute) => void;
@@ -25,6 +26,7 @@ interface ComparePapersViewProps {
 export function ComparePapersView({
   papers,
   selectedCompareIds,
+  completedSteps,
   synthesis,
   onUpdateSynthesis,
   onNavigate,
@@ -112,7 +114,7 @@ export function ComparePapersView({
   if (displayPapers.length < 2) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
-        <WorkflowBar currentStep={3} onNavigate={onNavigate} />
+        <WorkflowBar currentStep={3} completedSteps={completedSteps} onNavigate={onNavigate} />
         <div className="surface-ivory rounded-3xl p-12 text-center flex flex-col items-center gap-4">
           <span className="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
             <GitCompareArrows className="w-7 h-7" />
@@ -138,7 +140,7 @@ export function ComparePapersView({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
-      <WorkflowBar currentStep={3} onNavigate={onNavigate} />
+      <WorkflowBar currentStep={3} completedSteps={completedSteps} onNavigate={onNavigate} />
 
       {/* Top Studio Header */}
       <header className="surface-ivory rounded-3xl p-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-t-4 border-t-brass-astrolabe">

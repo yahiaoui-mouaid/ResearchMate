@@ -13,7 +13,13 @@ import {
   Square,
   BookOpen,
 } from 'lucide-react';
-import { AppRoute, Paper, ResearchProject, WorkflowStepRecordUI } from '../types';
+import {
+  AppRoute,
+  Paper,
+  ResearchProject,
+  WorkflowStepCompletion,
+  WorkflowStepRecordUI,
+} from '../types';
 import { WorkflowBar } from '../components/WorkflowBar';
 import { getDoiUrl } from '../utils/citations';
 
@@ -22,6 +28,7 @@ interface ResearchDiscoveryViewProps {
   projects: ResearchProject[];
   papers: Paper[];
   selectedCompareIds: string[];
+  completedSteps: WorkflowStepCompletion;
   agentTrace: WorkflowStepRecordUI[];
   agentWarnings: string[];
   onToggleCompare: (paperId: string) => void;
@@ -38,6 +45,7 @@ export function ResearchDiscoveryView({
   projects,
   papers,
   selectedCompareIds,
+  completedSteps,
   agentTrace,
   agentWarnings,
   onToggleCompare,
@@ -198,7 +206,7 @@ export function ResearchDiscoveryView({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28 flex flex-col gap-6">
-      <WorkflowBar currentStep={2} onNavigate={onNavigate} />
+      <WorkflowBar currentStep={2} completedSteps={completedSteps} onNavigate={onNavigate} />
 
       {/* Unified Command Search & Facet Studio */}
       <section className="surface-paper rounded-3xl p-5 sm:p-6 flex flex-col gap-4">

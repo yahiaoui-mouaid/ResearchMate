@@ -12,6 +12,7 @@ import {
   ResearchReport,
   ToastMessage,
   UserProfile,
+  WorkflowStepCompletion,
   WorkflowStepRecordUI,
 } from './types';
 import {
@@ -746,6 +747,27 @@ export default function App() {
 
   const savedCount = workspace.papers.filter((p) => p.saved).length;
 
+  const completedSteps: WorkflowStepCompletion = {
+    1: Boolean(
+      workspace.researchPlan ||
+        (activeProject.title.trim().length >= 3 && workspace.papers.length > 0)
+    ),
+    2:
+      workspace.papers.length > 0 &&
+      (workspace.selectedCompareIds.length >= 2 || workspace.reports.length > 0),
+    3: Boolean(
+      workspace.comparisonSynthesis.similarities.trim() ||
+        (workspace.comparisonSynthesis.agentComparison?.dimensions?.length ?? 0) > 0
+    ),
+    4:
+      workspace.reports.length > 0 &&
+      Boolean(
+        workspace.reports[0]?.introduction?.trim() &&
+          (workspace.reports[0]?.methodologyComparison?.trim() ||
+            workspace.reports[0]?.keyFindings?.trim())
+      ),
+  };
+
   if (currentRoute === 'auth') {
     return (
       <>
@@ -803,6 +825,7 @@ export default function App() {
             activeProject={activeProject}
             papers={workspace.papers}
             researchPlan={workspace.researchPlan || null}
+            completedSteps={completedSteps}
             agentJob={activeAgentJob}
             onStartFullAgent={handleStartFullAgent}
             onDismissAgentJob={() => setActiveAgentJob(null)}
@@ -822,6 +845,7 @@ export default function App() {
             projects={workspace.projects}
             papers={workspace.papers}
             selectedCompareIds={workspace.selectedCompareIds}
+            completedSteps={completedSteps}
             agentTrace={workspace.agentTrace || []}
             agentWarnings={workspace.agentWarnings || []}
             onToggleCompare={handleToggleCompare}
@@ -838,6 +862,7 @@ export default function App() {
           <ComparePapersView
             papers={workspace.papers}
             selectedCompareIds={workspace.selectedCompareIds}
+            completedSteps={completedSteps}
             synthesis={workspace.comparisonSynthesis}
             onUpdateSynthesis={(comparisonSynthesis) =>
               setWorkspace((prev) => ({ ...prev, comparisonSynthesis }))
@@ -852,6 +877,7 @@ export default function App() {
             activeProject={activeProject}
             papers={workspace.papers}
             selectedCompareIds={workspace.selectedCompareIds}
+            completedSteps={completedSteps}
             reports={workspace.reports}
             onSaveReport={handleSaveReport}
             onNavigate={navigate}
