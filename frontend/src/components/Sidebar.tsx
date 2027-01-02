@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AppRoute, UserProfile } from '../types';
 import { LogoPlaque } from './LogoPlaque';
+import { ServerStatusIcon } from './ServerStatusIcon';
 
 interface SidebarProps {
   currentRoute: AppRoute;
@@ -155,6 +156,8 @@ export function Sidebar({
             <span>New Inquiry</span>
           </button>
 
+          <ServerStatusIcon />
+
           <button
             type="button"
             onClick={() => handleNav('settings')}
@@ -216,7 +219,7 @@ export function Sidebar({
                   className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-on-surface hover:bg-parchment/70 transition-editorial cursor-pointer"
                 >
                   <UserCheck className="w-4 h-4 text-primary" />
-                  <span>Profile & Preferences</span>
+                  <span>Profile & Settings</span>
                 </button>
                 <button
                   type="button"

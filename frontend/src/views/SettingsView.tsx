@@ -6,15 +6,14 @@ import {
   X,
   Loader2,
   User,
-  Sliders,
   Lock,
   Save,
   LogIn,
 } from 'lucide-react';
-import { AuthAccount, CitationStyle, ReadingSurface, UserProfile, UserRole } from '../types';
+import { AuthAccount, UserProfile, UserRole } from '../types';
 import { apiUrl } from '../config/api';
 
-type SettingsTab = 'profile' | 'team' | 'preferences' | 'security';
+type SettingsTab = 'profile' | 'team' | 'security';
 
 interface SettingsViewProps {
   user: UserProfile;
@@ -175,13 +174,12 @@ export function SettingsView({
       initials,
       sidebarSubtitle,
     });
-    onNotify('Profile and workspace preferences saved.', 'success');
+    onNotify('Profile settings saved.', 'success');
   };
 
   const navTabs: Array<{ id: SettingsTab; label: string; icon: typeof User; hidden?: boolean }> = [
     { id: 'profile', label: 'Identity', icon: User },
     { id: 'team', label: 'Team & Roles', icon: Users, hidden: !canManageTeam },
-    { id: 'preferences', label: 'Preferences', icon: Sliders },
     { id: 'security', label: 'Security', icon: Lock },
   ];
 
@@ -197,7 +195,7 @@ export function SettingsView({
             Settings & Profile
           </h1>
           <p className="font-body text-[14.5px] text-on-surface-variant mt-1">
-            Manage your scholarly identity, team roles, citation defaults, and account controls.
+            Manage your scholarly identity, team roles, and account controls.
           </p>
         </div>
 
@@ -450,86 +448,6 @@ export function SettingsView({
                   </button>
                 </form>
               )}
-            </section>
-          )}
-
-          {activeTab === 'preferences' && (
-            <section className="surface-paper rounded-3xl p-6 sm:p-7 flex flex-col gap-6">
-              <div className="pb-4 border-b border-outline">
-                <h2 className="font-headline text-[24px] font-semibold text-primary">
-                  Reading & Citation Preferences
-                </h2>
-                <p className="font-body text-[13px] text-on-surface-variant">
-                  Customize surface tone, bibliographic style, and workspace alerts.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-[12px] font-semibold text-primary">
-                    Default Citation Style
-                  </span>
-                  <select
-                    value={draft.citationStyle}
-                    onChange={(e) =>
-                      setDraft({ ...draft, citationStyle: e.target.value as CitationStyle })
-                    }
-                    className="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline text-[14px]"
-                  >
-                    <option value="APA 7th Edition">APA 7th Edition</option>
-                    <option value="Chicago (Notes & Bibliography)">
-                      Chicago (Notes & Bibliography)
-                    </option>
-                    <option value="MLA 9th Edition">MLA 9th Edition</option>
-                    <option value="IEEE">IEEE</option>
-                  </select>
-                </label>
-
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-[12px] font-semibold text-primary">
-                    Reading Surface
-                  </span>
-                  <select
-                    value={draft.readingSurface}
-                    onChange={(e) => {
-                      const surface = e.target.value as ReadingSurface;
-                      setDraft({ ...draft, readingSurface: surface });
-                      onSaveUser({ ...draft, readingSurface: surface });
-                    }}
-                    className="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline text-[14px]"
-                  >
-                    <option value="parchment">Warm Parchment (Default)</option>
-                    <option value="ivory">High-Clarity Ivory</option>
-                  </select>
-                </label>
-              </div>
-
-              <div className="pt-4 border-t border-outline flex flex-col gap-3">
-                <label className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-surface-container-low border border-outline cursor-pointer">
-                  <span className="font-body text-[13.5px] text-on-surface">
-                    Notify when paper AI analysis completes
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={draft.notifyAnalysisComplete}
-                    onChange={(e) =>
-                      setDraft({ ...draft, notifyAnalysisComplete: e.target.checked })
-                    }
-                    className="w-4 h-4 accent-primary"
-                  />
-                </label>
-                <label className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-surface-container-low border border-outline cursor-pointer">
-                  <span className="font-body text-[13.5px] text-on-surface">
-                    Weekly digest of new citations in tracked topics
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={draft.notifyWeeklyDigest}
-                    onChange={(e) => setDraft({ ...draft, notifyWeeklyDigest: e.target.checked })}
-                    className="w-4 h-4 accent-primary"
-                  />
-                </label>
-              </div>
             </section>
           )}
 

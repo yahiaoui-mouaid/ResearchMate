@@ -13,6 +13,7 @@ from research.views import (
 
 urlpatterns = [
     path("health", HealthView.as_view(), name="api-health"),
+    path("health/", HealthView.as_view(), name="api-health-slash"),
     path("discover-papers", DiscoverPapersView.as_view(), name="api-discover-papers"),
     path("agent/plan", AgentPlanView.as_view(), name="api-agent-plan"),
     path("agent/run", AgentRunView.as_view(), name="api-agent-run"),

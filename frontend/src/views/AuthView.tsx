@@ -13,6 +13,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { LogoPlaque } from '../components/LogoPlaque';
+import { ServerStatusIcon } from '../components/ServerStatusIcon';
 import { apiUrl } from '../config/api';
 import { AuthAccount, UserProfile } from '../types';
 
@@ -241,9 +242,12 @@ export function AuthView({ defaultEmail, onAuthenticated, onNotify }: AuthViewPr
             </ul>
           </div>
 
-          <p className="font-mono text-[11px] text-on-primary/55 pt-4 border-t border-white/10">
-            Django + Djoser JWT · Academic Edition
-          </p>
+          <div className="flex items-center justify-between gap-3 pt-4 border-t border-white/10">
+            <p className="font-mono text-[11px] text-on-primary/55">
+              Django + Djoser JWT · Academic Edition
+            </p>
+            <ServerStatusIcon compact />
+          </div>
         </aside>
 
         {/* Right Airy Ivory Form Studio */}
