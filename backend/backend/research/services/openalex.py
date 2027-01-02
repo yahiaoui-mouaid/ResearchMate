@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from typing import Any
 
 import requests
@@ -154,8 +155,6 @@ def _fetch_single_query(
     }
     if filter_str:
         params["filter"] = filter_str
-    if api_key:
-        params["api_key"] = api_key
     if mailto:
         params["mailto"] = mailto
 
@@ -163,13 +162,29 @@ def _fetch_single_query(
         "User-Agent": f"ResearchMate/1.0 ({f'mailto:{mailto}' if mailto else 'hackathon-mvp'})",
         "Accept": "application/json",
     }
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
 
-    response = requests.get(
-        OPENALEX_WORKS_URL,
-        params=params,
-        headers=headers,
-        timeout=timeout,
-    )
+    response: requests.Response | None = None
+    for attempt in range(2):
+        response = requests.get(
+            OPENALEX_WORKS_URL,
+            params=params,
+            headers=headers,
+            timeout=timeout,
+        )
+        if response.status_code == 429 and attempt == 0:
+            raw_retry = response.headers.get("Retry-After", "").strip()
+            try:
+                delay = min(max(float(raw_retry), 0.5), 3.0)
+            except ValueError:
+                delay = 1.2
+            logger.warning("OpenAlex returned 429 for '%s'; retrying in %.1fs", query, delay)
+            time.sleep(delay)
+            continue
+        break
+
+    assert response is not None
     response.raise_for_status()
     payload = response.json()
 
@@ -207,6 +222,8 @@ def search_openalex(
     total_estimated = 0
     last_error: Exception | None = None
 
+    rate_limited = False
+
     for require_abstract in (True, False):
         filter_str = _build_filter_string(
             year_from=year_from,
@@ -214,7 +231,9 @@ def search_openalex(
             access_filter=access_filter,
             require_abstract=require_abstract,
         )
-        for query in clean_queries[:3]:
+        for idx, query in enumerate(clean_queries[:3]):
+            if idx > 0:
+                time.sleep(0.2)
             try:
                 raw_works, count = _fetch_single_query(
                     query,
@@ -225,6 +244,10 @@ def search_openalex(
             except requests.RequestException as exc:
                 logger.warning("OpenAlex query '%s' failed: %s", query, exc)
                 last_error = exc
+                status_code = getattr(getattr(exc, "response", None), "status_code", None)
+                if status_code == 429:
+                    rate_limited = True
+                    break
                 continue
 
             total_estimated = max(total_estimated, count)
@@ -239,10 +262,15 @@ def search_openalex(
                 if len(candidates) >= max_candidates:
                     return candidates, total_estimated
 
-        if candidates:
+        if candidates or rate_limited:
             break
 
     if not candidates and last_error is not None:
+        if rate_limited and not os.getenv("OPENALEX_API_KEY", "").strip():
+            raise RuntimeError(
+                "OpenAlex rate limit reached (429 Too Many Requests). "
+                "Add a free OPENALEX_API_KEY from openalex.org to your backend environment variables."
+            ) from last_error
         raise RuntimeError(f"OpenAlex request failed: {last_error}") from last_error
 
     return candidates, total_estimated or len(candidates)
