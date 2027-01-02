@@ -1,4 +1,8 @@
-const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').trim();
+const rawBaseUrl = (
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL ||
+  ''
+).trim();
 
 /**
  * Base URL for the Django backend API.

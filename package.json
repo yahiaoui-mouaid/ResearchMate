@@ -4,6 +4,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "vite --config frontend/vite.config.ts",
     "start": "vite preview --config frontend/vite.config.ts",
