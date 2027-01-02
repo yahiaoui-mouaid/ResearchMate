@@ -12,6 +12,7 @@ import {
   X,
   AlertCircle,
   Download,
+  BookMarked,
 } from 'lucide-react';
 import { AppRoute, Paper, ResearchProject, ResearchReport } from '../types';
 import { WorkflowBar } from '../components/WorkflowBar';
@@ -48,11 +49,12 @@ export function ResearchReportsView({
 }: ResearchReportsViewProps) {
   const [activeReport, setActiveReport] = useState<ResearchReport>(
     reports[0] || {
-      id: `report-${Date.now()}`,
-      topic: activeProject.title,
-      title: `${activeProject.title}: A Comparative Literature Report`,
+      id: `draft-${Date.now()}`,
+      topic: activeProject.title || 'Literature Synthesis',
+      title: `${activeProject.title || 'ResearchMate'}: Comparative Literature Synthesis`,
       paperIds: selectedCompareIds,
-      introduction: 'Click "Generate with AI" to compose a synthesis from your selected papers.',
+      introduction:
+        'Click "Regenerate with AI" above to compose a grounded 7-section literature overview from your selected papers.',
       overview: '',
       methodologyComparison: '',
       keyFindings: '',
@@ -142,8 +144,9 @@ export function ResearchReportsView({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          topic: activeProject.title,
+          topic: activeProject.title || activeReport.topic || 'Academic Research Overview',
           papers: sourcePapers.map((p) => ({
+            id: p.id,
             title: p.title,
             authors: p.authors,
             year: p.year,
@@ -155,11 +158,13 @@ export function ResearchReportsView({
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to generate report.');
+        throw new Error(data.error || 'Failed to generate AI report.');
       }
-      const next: ResearchReport = {
+
+      const nextReport: ResearchReport = {
+        ...activeReport,
         id: `report-${Date.now()}`,
-        topic: activeProject.title,
+        topic: activeProject.title || activeReport.topic,
         title: data.title,
         paperIds: sourcePapers.map((p) => p.id),
         introduction: data.introduction,
@@ -168,14 +173,15 @@ export function ResearchReportsView({
         keyFindings: data.keyFindings,
         challenges: data.challenges,
         futureDirections: data.futureDirections,
-        savedAt: 'Unsaved Draft',
         overviewItems: data.overviewItems,
         referencesList: data.referencesList,
         caveats: data.caveats,
         markdown: data.markdown,
+        savedAt: 'Just now',
       };
-      setActiveReport(next);
-      onNotify('Comprehensive report synthesized with AI.', 'success');
+      setActiveReport(nextReport);
+      onSaveReport(nextReport);
+      onNotify('Structured research report compiled.', 'success');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to generate report.');
     } finally {
@@ -200,23 +206,52 @@ export function ResearchReportsView({
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const handleDownloadMarkdown = () => {
+    const md =
+      activeReport.markdown ||
+      `# ${activeReport.title}\n\n## 1. Introduction\n\n${activeReport.introduction}\n\n## 2. Overview\n\n${activeReport.overview}\n\n## 3. Methodology Comparison\n\n${activeReport.methodologyComparison}\n\n## 4. Key Findings\n\n${activeReport.keyFindings}\n\n## 5. Challenges\n\n${activeReport.challenges}\n\n## 6. Future Directions\n\n${activeReport.futureDirections}\n`;
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${activeReport.topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'researchmate-report'}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotify('Markdown report downloaded.', 'success');
+  };
+
   return (
-    <div className="max-w-6xl mx-auto px-6 lg:px-12 py-8 lg:py-12 flex flex-col gap-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
       <WorkflowBar currentStep={4} onNavigate={onNavigate} />
 
-      <header className="no-print flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-brass-astrolabe/40">
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-headline text-[32px] lg:text-[36px] leading-[1.16] font-semibold text-primary">
+      {/* Compact Publishing Studio Toolbar */}
+      <header className="no-print surface-ivory rounded-3xl p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-t-4 border-t-brass-astrolabe">
+        <div className="flex flex-wrap items-center gap-3">
+          <div>
+            <span className="font-mono text-[10px] uppercase tracking-widest text-walnut-desk">
+              Publishing Studio · {referencedPapers.length} Cited Studies
+            </span>
+            <h1 className="font-headline text-[30px] leading-tight font-semibold text-primary">
               Research Reports
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-[12px] font-medium whitespace-nowrap">
-              Synthesized from {referencedPapers.length} papers
-            </span>
           </div>
-          <p className="font-body text-[16px] text-walnut-desk">
-            Compose structured literature syntheses with verified citations and clean academic formatting.
-          </p>
+          {reports.length > 1 && (
+            <select
+              aria-label="Switch saved report"
+              value={activeReport.id}
+              onChange={(e) => {
+                const match = reports.find((r) => r.id === e.target.value);
+                if (match) setActiveReport(match);
+              }}
+              className="px-3.5 py-2 rounded-full bg-surface-container border border-outline font-label text-[12px] font-medium text-primary max-w-[240px]"
+            >
+              {reports.map((rep) => (
+                <option key={rep.id} value={rep.id}>
+                  {rep.title}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -224,12 +259,12 @@ export function ResearchReportsView({
             type="button"
             disabled={isGenerating}
             onClick={handleGenerateWithAI}
-            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md bg-surface-container-low border border-brass-astrolabe/60 font-label text-[12px] font-medium text-primary hover:border-primary disabled:opacity-60 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-container border border-brass-astrolabe/70 font-label text-[12px] font-semibold text-primary hover:bg-brass-astrolabe-soft/60 disabled:opacity-60 transition-editorial cursor-pointer"
           >
             {isGenerating ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
-              <Sparkles className="w-4 h-4 text-brass-astrolabe" />
+              <Sparkles className="w-3.5 h-3.5 text-brass-astrolabe" />
             )}
             <span>{isGenerating ? 'Generating...' : 'Regenerate with AI'}</span>
           </button>
@@ -237,70 +272,58 @@ export function ResearchReportsView({
           <button
             type="button"
             onClick={handleCopyReport}
-            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md bg-surface-container-low border border-outline font-label text-[12px] font-medium text-primary hover:border-primary whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-container border border-outline font-label text-[12px] font-semibold text-primary hover:border-primary transition-editorial cursor-pointer"
           >
-            {copied ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
-            <span>{copied ? 'Copied' : 'Copy Report'}</span>
+            {copied ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md bg-surface-container-low border border-primary/30 font-label text-[12px] font-medium text-primary hover:border-primary whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-container border border-outline font-label text-[12px] font-semibold text-primary hover:border-primary transition-editorial cursor-pointer"
           >
             {savedJustNow ? (
-              <BookmarkCheck className="w-4 h-4 text-success" />
+              <BookmarkCheck className="w-3.5 h-3.5 text-success" />
             ) : (
-              <BookmarkPlus className="w-4 h-4" />
+              <BookmarkPlus className="w-3.5 h-3.5" />
             )}
-            <span>{savedJustNow ? 'Report Saved' : 'Save Report'}</span>
+            <span>{savedJustNow ? 'Saved' : 'Save'}</span>
           </button>
 
           <button
             type="button"
-            onClick={() => {
-              const md =
-                activeReport.markdown ||
-                `# ${activeReport.title}\n\n## 1. Introduction\n\n${activeReport.introduction}\n\n## 2. Overview\n\n${activeReport.overview}\n\n## 3. Methodology Comparison\n\n${activeReport.methodologyComparison}\n\n## 4. Key Findings\n\n${activeReport.keyFindings}\n\n## 5. Challenges\n\n${activeReport.challenges}\n\n## 6. Future Directions\n\n${activeReport.futureDirections}\n`;
-              const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = `${activeReport.topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'researchmate-report'}.md`;
-              a.click();
-              URL.revokeObjectURL(url);
-              onNotify('Markdown report downloaded.', 'success');
-            }}
-            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md bg-surface-container-low border border-outline font-label text-[12px] font-medium text-primary hover:border-primary whitespace-nowrap"
+            onClick={handleDownloadMarkdown}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-container border border-outline font-label text-[12px] font-semibold text-primary hover:border-primary transition-editorial cursor-pointer"
           >
-            <Download className="w-4 h-4" />
-            <span>Download .md</span>
+            <Download className="w-3.5 h-3.5" />
+            <span>.md</span>
           </button>
 
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-primary text-on-primary font-label text-[12px] font-medium hover:bg-ocean-atlas-hover whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-label text-[12px] font-semibold hover:bg-ocean-atlas-hover transition-editorial cursor-pointer"
           >
-            <Printer className="w-4 h-4" />
-            <span>Export as PDF</span>
+            <Printer className="w-3.5 h-3.5 text-brass-astrolabe" />
+            <span>Export PDF</span>
           </button>
         </div>
       </header>
 
       {error && (
-        <div className="no-print flex items-start gap-2 px-4 py-3 rounded-[10px] bg-error-container text-on-error-container text-[13px] border border-error/25">
+        <div className="no-print flex items-start gap-2.5 px-4 py-3 rounded-2xl bg-error-container text-on-error-container text-[13px] border border-error/25">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Three-Pane Report Studio */}
+      {/* 3-Pane Editorial Publishing Studio */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Report Sections Outline */}
-        <aside className="no-print lg:col-span-3 lg:sticky lg:top-6 bg-surface-container-low border border-outline rounded-[10px] p-4 flex flex-col gap-3">
-          <span className="font-label text-[12px] font-medium text-on-surface-variant tracking-wide px-1">
-            Report Sections
+        {/* Left: Minimal Floating Outline (2 cols) */}
+        <aside className="no-print lg:col-span-2 lg:sticky lg:top-24 flex flex-col gap-2">
+          <span className="font-mono text-[10px] uppercase tracking-widest text-walnut-desk px-2">
+            Contents
           </span>
           <nav className="flex flex-col gap-1">
             {OUTLINE_SECTIONS.map((sec) => {
@@ -314,112 +337,81 @@ export function ResearchReportsView({
                   key={sec.id}
                   type="button"
                   onClick={() => scrollToSection(sec.id)}
-                  className={`text-left px-3 py-2 rounded-md font-label text-[13px] font-medium transition-editorial ${
+                  className={`flex items-center gap-2 text-left px-3 py-2 rounded-xl font-label text-[12px] font-medium transition-editorial cursor-pointer ${
                     isActive
-                      ? 'bg-primary/10 text-primary border border-primary/25'
-                      : 'text-on-surface hover:bg-surface-container'
+                      ? 'bg-primary text-on-primary shadow-xs'
+                      : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
                   }`}
                 >
-                  {label}
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                      isActive ? 'bg-brass-astrolabe' : 'bg-outline'
+                    }`}
+                  />
+                  <span className="truncate">{label}</span>
                 </button>
               );
             })}
           </nav>
-
-          {reports.length > 1 && (
-            <div className="pt-3 border-t border-outline flex flex-col gap-2">
-              <span className="font-label text-[11px] font-medium text-on-surface-variant px-1">
-                Saved Reports
-              </span>
-              {reports.map((rep) => (
-                <button
-                  key={rep.id}
-                  type="button"
-                  onClick={() => setActiveReport(rep)}
-                  className={`text-left px-2.5 py-1.5 rounded-md text-[12px] truncate ${
-                    rep.id === activeReport.id
-                      ? 'bg-primary text-on-primary'
-                      : 'text-primary hover:bg-surface-container'
-                  }`}
-                >
-                  {rep.title}
-                </button>
-              ))}
-            </div>
-          )}
         </aside>
 
-        {/* Center: Scholarly White Page */}
-        <article className="print-document lg:col-span-6 bg-surface-container border border-outline rounded-[10px] p-8 flex flex-col gap-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-outline">
-            <span className="font-mono text-[11px] text-walnut-desk uppercase tracking-wide">
-              Research Topic · {activeReport.topic}
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-brass-astrolabe-soft text-on-warning-container font-label text-[11px] font-medium whitespace-nowrap">
-              AI Synthesis
-            </span>
-          </div>
-
-          <h2 className="font-headline text-[26px] leading-[32px] font-semibold text-primary">
-            {activeReport.title}
-          </h2>
-
-          <section id="sec-intro" className="flex flex-col gap-2 scroll-mt-6">
-            <h3 className="font-title text-[16px] font-semibold text-primary">1. Introduction</h3>
-            <p className="font-body text-[14px] leading-[22px] text-on-surface">
-              {activeReport.introduction}
+        {/* Center: Authentic Academic Manuscript Sheet (7 cols) */}
+        <article className="print-document lg:col-span-7 surface-paper rounded-3xl px-7 sm:px-12 py-9 sm:py-12 flex flex-col gap-8">
+          <header className="flex flex-col gap-3 pb-6 border-b border-brass-astrolabe/40">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-[10.5px] uppercase tracking-widest text-walnut-desk">
+                Exploratory Literature Overview
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-brass-astrolabe-soft text-on-warning-container font-mono text-[10px] uppercase">
+                {activeReport.savedAt || 'Draft'}
+              </span>
+            </div>
+            <h2 className="font-headline text-[32px] sm:text-[38px] leading-[1.12] font-semibold text-primary">
+              {activeReport.title}
+            </h2>
+            <p className="font-mono text-[11.5px] text-on-surface-variant">
+              Topic: {activeReport.topic} · Synthesized from {referencedPapers.length} peer-reviewed sources
             </p>
-          </section>
+          </header>
 
-          <section id="sec-overview" className="flex flex-col gap-2 pt-4 border-t border-outline scroll-mt-6">
-            <h3 className="font-title text-[16px] font-semibold text-primary">
-              2. Overview of Selected Papers
-            </h3>
-            <p className="font-body text-[14px] leading-[22px] text-on-surface">
-              {activeReport.overview}
-            </p>
-          </section>
-
-          <section id="sec-methods" className="flex flex-col gap-2 pt-4 border-t border-outline scroll-mt-6">
-            <h3 className="font-title text-[16px] font-semibold text-primary">
-              3. Methodology Comparison
-            </h3>
-            <p className="font-body text-[14px] leading-[22px] text-on-surface">
-              {activeReport.methodologyComparison}
-            </p>
-          </section>
-
-          <section id="sec-findings" className="flex flex-col gap-2 pt-4 border-t border-outline scroll-mt-6">
-            <h3 className="font-title text-[16px] font-semibold text-primary">4. Key Findings</h3>
-            <p className="font-body text-[14px] leading-[22px] text-on-surface">
-              {activeReport.keyFindings}
-            </p>
-          </section>
-
-          <section id="sec-challenges" className="flex flex-col gap-2 pt-4 border-t border-outline scroll-mt-6">
-            <h3 className="font-title text-[16px] font-semibold text-primary">
-              5. Research Challenges & Limitations
-            </h3>
-            <p className="font-body text-[14px] leading-[22px] text-on-surface">
-              {activeReport.challenges}
-            </p>
-          </section>
-
-          <section id="sec-directions" className="flex flex-col gap-2 pt-4 border-t border-outline scroll-mt-6">
-            <h3 className="font-title text-[16px] font-semibold text-primary">
-              6. Potential Research Directions
-            </h3>
-            <p className="font-body text-[14px] leading-[22px] text-on-surface">
-              {activeReport.futureDirections}
-            </p>
-          </section>
+          {[
+            { id: 'sec-intro', title: '1. Introduction', body: activeReport.introduction },
+            { id: 'sec-overview', title: '2. Overview of Selected Papers', body: activeReport.overview },
+            {
+              id: 'sec-methods',
+              title: '3. Methodology Comparison',
+              body: activeReport.methodologyComparison,
+            },
+            { id: 'sec-findings', title: '4. Key Findings', body: activeReport.keyFindings },
+            {
+              id: 'sec-challenges',
+              title: '5. Research Challenges & Limitations',
+              body: activeReport.challenges,
+            },
+            {
+              id: 'sec-directions',
+              title: '6. Potential Research Directions',
+              body: activeReport.futureDirections,
+            },
+          ].map((sec) => (
+            <section
+              key={sec.id}
+              id={sec.id}
+              className="flex flex-col gap-2.5 scroll-mt-24"
+            >
+              <h3 className="font-headline text-[23px] font-semibold text-primary">{sec.title}</h3>
+              <p className="font-body text-[14.5px] leading-[25px] text-on-surface whitespace-pre-line">
+                {sec.body || '—'}
+              </p>
+            </section>
+          ))}
 
           {activeReport.caveats && activeReport.caveats.length > 0 && (
-            <section className="flex flex-col gap-2 pt-4 border-t border-brass-astrolabe/40">
-              <h3 className="font-title text-[14px] font-semibold text-walnut-desk">
-                Important Caveats
+            <section className="rounded-2xl bg-surface-container-low border border-brass-astrolabe/45 p-5 flex flex-col gap-2">
+              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-walnut-desk">
+                Methodological Caveats
               </h3>
-              <ul className="list-disc pl-4 space-y-1 font-body text-[12px] text-walnut-desk">
+              <ul className="list-disc pl-4 space-y-1 font-body text-[12.5px] text-walnut-desk">
                 {activeReport.caveats.map((c, idx) => (
                   <li key={idx}>{c}</li>
                 ))}
@@ -427,9 +419,9 @@ export function ResearchReportsView({
             </section>
           )}
 
-          {/* Print-only references list */}
+          {/* Print-only references */}
           <section className="hidden print:flex flex-col gap-2 pt-4 border-t border-outline">
-            <h3 className="font-title text-[16px] font-semibold text-primary">7. References</h3>
+            <h3 className="font-headline text-[22px] font-semibold text-primary">7. References</h3>
             <ol className="list-decimal pl-5 text-[13px] flex flex-col gap-1">
               {activeReport.referencesList && activeReport.referencesList.length > 0
                 ? activeReport.referencesList.map((ref) => (
@@ -444,15 +436,22 @@ export function ResearchReportsView({
           </section>
         </article>
 
-        {/* Right: References & Sources */}
+        {/* Right: Verified Citations Rail (3 cols) */}
         <aside
           id="sec-refs"
-          className="no-print lg:col-span-3 lg:sticky lg:top-6 bg-surface-container-low border border-outline rounded-[10px] p-4 flex flex-col gap-4 scroll-mt-6"
+          className="no-print lg:col-span-3 lg:sticky lg:top-24 surface-ivory rounded-3xl p-5 flex flex-col gap-4 scroll-mt-24"
         >
-          <span className="font-label text-[12px] font-medium text-on-surface-variant tracking-wide">
-            References & Sources
-          </span>
-          <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-wider text-walnut-desk">
+              <BookMarked className="w-3.5 h-3.5 text-brass-astrolabe" />
+              Verified Citations
+            </span>
+            <span className="font-mono text-[11px] text-primary font-semibold">
+              {activeReport.referencesList?.length || referencedPapers.length}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-2.5 max-h-[60vh] overflow-y-auto pr-0.5">
             {activeReport.referencesList && activeReport.referencesList.length > 0
               ? activeReport.referencesList.map((ref) => {
                   const candidate =
@@ -466,30 +465,30 @@ export function ResearchReportsView({
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-3 rounded-md bg-surface-container border border-outline hover:border-primary transition-editorial flex flex-col gap-1"
+                      className="p-3.5 rounded-2xl bg-surface-container border border-outline hover:border-primary transition-editorial flex flex-col gap-1"
                     >
-                      <span className="font-title text-[13px] font-semibold text-primary leading-snug">
+                      <span className="font-title text-[12.5px] font-semibold text-primary leading-snug">
                         [{ref.reference_number}] {ref.title}
                       </span>
-                      <span className="font-mono text-[11px] text-walnut-desk underline inline-flex items-center gap-1">
+                      <span className="font-mono text-[10.5px] text-walnut-desk inline-flex items-center gap-1">
                         <span className="truncate">{ref.doi || ref.paper_id}</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </span>
                     </a>
                   );
                 })
-              : referencedPapers.map((p) => (
+              : referencedPapers.map((p, idx) => (
                   <a
                     key={p.id}
                     href={getDoiUrl(p.doi)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-3 rounded-md bg-surface-container border border-outline hover:border-primary transition-editorial flex flex-col gap-1"
+                    className="p-3.5 rounded-2xl bg-surface-container border border-outline hover:border-primary transition-editorial flex flex-col gap-1"
                   >
-                    <span className="font-title text-[13px] font-semibold text-primary leading-snug">
-                      {p.comparisonProfile.shortAuthors}
+                    <span className="font-title text-[12.5px] font-semibold text-primary leading-snug">
+                      [{idx + 1}] {p.comparisonProfile.shortAuthors}
                     </span>
-                    <span className="font-mono text-[11px] text-walnut-desk underline inline-flex items-center gap-1">
+                    <span className="font-mono text-[10.5px] text-walnut-desk inline-flex items-center gap-1">
                       <span className="truncate">{p.venue}</span>
                       <ExternalLink className="w-3 h-3 shrink-0" />
                     </span>
@@ -500,37 +499,37 @@ export function ResearchReportsView({
           <button
             type="button"
             onClick={() => setShowCiteModal(true)}
-            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-surface-container border border-primary/30 font-label text-[12px] font-medium text-primary hover:border-primary transition-editorial"
+            className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container border border-primary/30 font-label text-[12px] font-semibold text-primary hover:bg-primary hover:text-on-primary transition-editorial cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Insert Citation from Library</span>
+            <span>Insert Citation</span>
           </button>
         </aside>
       </div>
 
-      {/* Insert Citation Modal */}
+      {/* Frosted Insert Citation Modal */}
       {showCiteModal && (
         <div
-          className="no-print fixed inset-0 z-50 bg-ink/45 flex items-center justify-center p-4"
+          className="no-print fixed inset-0 z-50 bg-[#0D2C54]/55 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-surface-container-low border border-outline rounded-[12px] max-w-lg w-full p-6 flex flex-col gap-4">
+          <div className="surface-ivory rounded-3xl max-w-lg w-full p-6 flex flex-col gap-4 animate-editorial-in border-t-4 border-t-brass-astrolabe">
             <div className="flex items-center justify-between border-b border-outline pb-3">
-              <h3 className="font-headline text-[22px] font-semibold text-primary">
+              <h3 className="font-headline text-[24px] font-semibold text-primary">
                 Insert Citation from Library
               </h3>
               <button
                 type="button"
                 onClick={() => setShowCiteModal(false)}
                 aria-label="Close citation picker"
-                className="p-1 text-on-surface-variant hover:text-primary"
+                className="p-1.5 rounded-full text-on-surface-variant hover:text-primary cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             {unreferencedPapers.length === 0 ? (
-              <p className="text-[14px] text-on-surface-variant py-4 text-center">
+              <p className="text-[13.5px] text-on-surface-variant py-6 text-center">
                 All papers from your workspace are already cited in this report.
               </p>
             ) : (
@@ -540,9 +539,9 @@ export function ResearchReportsView({
                     key={p.id}
                     type="button"
                     onClick={() => handleInsertCitation(p.id)}
-                    className="text-left p-3 rounded-md bg-surface-container border border-outline hover:border-primary transition-editorial flex flex-col gap-0.5"
+                    className="text-left p-3.5 rounded-2xl bg-surface-container border border-outline hover:border-primary transition-editorial flex flex-col gap-0.5 cursor-pointer"
                   >
-                    <span className="font-title text-[14px] font-semibold text-primary">
+                    <span className="font-title text-[13.5px] font-semibold text-primary">
                       {p.title}
                     </span>
                     <span className="font-mono text-[11px] text-walnut-desk">

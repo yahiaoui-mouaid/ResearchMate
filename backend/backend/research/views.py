@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+from datetime import timedelta
 import logging
+import os
 from typing import Any
+
+from django.utils import timezone
 
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -29,8 +33,9 @@ from ai import (
     select_relevant_papers,
 )
 
-from research.models import PaperAnalysisCache, ResearchReportRecord, SavedPaper
+from research.models import AgentJob, PaperAnalysisCache, ResearchReportRecord, SavedPaper
 from research.serializers import ResearchReportRecordSerializer, SavedPaperSerializer
+from research.services.agent_runner import start_agent_job
 from research.services.mappers import (
     ai_analysis_to_frontend_analysis,
     ai_comparison_to_frontend_comparison,
@@ -504,3 +509,421 @@ class ResearchReportDetailView(generics.RetrieveUpdateDestroyAPIView):
         if self.request.user.is_admin:
             return ResearchReportRecord.objects.all()
         return ResearchReportRecord.objects.filter(user=self.request.user)
+
+
+# ---------------------------------------------------------------------------
+# Version 2 Frontend API Views (/api/health, /api/discover-papers, /api/agent/*,
+# /api/analyze-paper, /api/compare-papers, /api/generate-report)
+# ---------------------------------------------------------------------------
+
+
+def _extract_field_text(field_obj: dict[str, Any] | None) -> str:
+    if not isinstance(field_obj, dict):
+        return "Not available in retrieved source."
+    val = field_obj.get("value")
+    return str(val).strip() if val else "Not available in retrieved source."
+
+
+def _split_contribution_items(text: str) -> list[str]:
+    if not text or text == "Not available in retrieved source.":
+        return []
+    parts = [p.strip(" -•*\t") for p in text.replace("\n", ";").split(";")]
+    return [p for p in parts if p] or [text]
+
+
+class HealthView(APIView):
+    """GET /api/health — Backend & AI module status check."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, _request):
+        return Response(
+            {
+                "status": "ok",
+                "backend": "django",
+                "agent": "backend/agent/ai",
+                "geminiConfigured": bool(os.getenv("GEMINI_API_KEY", "").strip()),
+                "openalexConfigured": bool(os.getenv("OPENALEX_API_KEY", "").strip()),
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class DiscoverPapersView(APIView):
+    """POST /api/discover-papers — OpenAlex discovery for version2 ResearchDiscoveryView."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        body = request.data if isinstance(request.data, dict) else {}
+        topic = str(body.get("topic") or "").strip()
+        if len(topic) < 2:
+            return Response(
+                {"error": "Enter a research topic of at least 2 characters."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        keywords = [
+            str(k).strip()
+            for k in (body.get("keywords") or [])
+            if isinstance(k, str) and k.strip()
+        ]
+        year_from = _parse_int(body.get("yearFrom"))
+        year_to = _parse_int(body.get("yearTo"))
+        field = str(body.get("field") or "").strip()
+        paper_type = str(body.get("paperType") or "").strip()
+        count = max(1, min(20, _parse_int(body.get("count"), 8) or 8))
+
+        query_parts = [topic]
+        if field:
+            query_parts.append(field)
+        queries = [" ".join(query_parts)]
+        if keywords:
+            queries.append(f"{topic} {' '.join(keywords[:3])}")
+
+        access_filter = "Journals Only" if paper_type == "Journal Article" else ""
+
+        try:
+            candidates, _ = search_openalex(
+                queries,
+                year_from=year_from,
+                year_to=year_to,
+                access_filter=access_filter,
+                per_query=max(count, 10),
+                max_candidates=max(count * 2, 16),
+            )
+        except Exception as exc:
+            return _error_response(SearchProviderError(str(exc), cause=exc))
+
+        if paper_type in ("Journal Article", "Conference Paper", "Preprint"):
+            filtered = [c for c in candidates if c.get("paperType") == paper_type]
+            if filtered:
+                candidates = filtered
+
+        papers_out = []
+        for c in candidates[:count]:
+            abstract = c.get("abstract") or ""
+            short_summary = (
+                f"{abstract[:240].rstrip()}..."
+                if len(abstract) > 240
+                else (abstract or "No abstract provided in OpenAlex metadata.")
+            )
+            doi_raw = c.get("doi") or ""
+            doi = doi_raw.replace("https://doi.org/", "").replace("http://doi.org/", "").strip()
+            authors_list = c.get("authors") or []
+            papers_out.append(
+                {
+                    "openAlexId": c.get("id") or "",
+                    "title": c.get("title") or "Untitled Paper",
+                    "authors": ", ".join(authors_list) if authors_list else "Unknown Authors",
+                    "year": int(c.get("publication_year") or 2025),
+                    "venue": c.get("venue") or "OpenAlex Indexed",
+                    "doi": doi,
+                    "field": c.get("field") or field or "Interdisciplinary Research",
+                    "paperType": c.get("paperType") or "Journal Article",
+                    "citedByCount": int(c.get("cited_by_count") or 0),
+                    "referencesCount": int(c.get("referenced_works_count") or 0),
+                    "shortSummary": short_summary,
+                    "abstract": abstract,
+                    "openAccessUrl": c.get("open_access_url"),
+                }
+            )
+
+        return Response({"papers": papers_out, "source": "openalex"}, status=status.HTTP_200_OK)
+
+
+class AgentPlanView(APIView):
+    """POST /api/agent/plan — Generate a structured ResearchPlan with Gemini."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        body = request.data if isinstance(request.data, dict) else {}
+        topic = str(body.get("topic") or "").strip()
+        if len(topic) < 3:
+            return Response(
+                {"error": "Enter a research topic of at least 3 characters."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        options = WorkflowOptions(
+            year_from=_parse_int(body.get("yearFrom")),
+            year_to=_parse_int(body.get("yearTo")),
+        )
+        try:
+            plan = create_research_plan(topic, options)
+            return Response({"plan": plan.model_dump()}, status=status.HTTP_200_OK)
+        except Exception as exc:
+            return _error_response(exc)
+
+
+def _serialize_agent_job(job: AgentJob) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "jobId": str(job.id),
+        "topic": job.topic,
+        "status": job.status,
+        "currentStep": job.current_step,
+        "totalSteps": job.total_steps,
+        "stepLabel": job.step_label,
+        "progress": job.progress,
+        "trace": job.trace or [],
+        "error": job.error_message or None,
+    }
+    if job.status == AgentJob.Status.COMPLETED and job.result_data is not None:
+        payload["result"] = job.result_data
+    return payload
+
+
+class AgentRunView(APIView):
+    """POST /api/agent/run — Launch the 6-stage AI workflow in the background and return jobId."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        body = request.data if isinstance(request.data, dict) else {}
+        topic = str(body.get("topic") or "").strip()
+        if len(topic) < 3:
+            return Response(
+                {"error": "Enter a research topic of at least 3 characters."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not os.getenv("GEMINI_API_KEY", "").strip():
+            return Response(
+                {"error": "GEMINI_API_KEY is not configured in .env."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        year_from = _parse_int(body.get("yearFrom"))
+        year_to = _parse_int(body.get("yearTo"))
+        max_papers = max(1, min(_parse_int(body.get("maxPapers"), 5) or 5, 15))
+        min_papers = max(1, min(_parse_int(body.get("minPapers"), 2) or 2, max_papers))
+        field = str(body.get("field") or "").strip()
+
+        user = request.user if (request.user and request.user.is_authenticated) else None
+        job = AgentJob.objects.create(
+            user=user,
+            topic=topic[:500],
+            status=AgentJob.Status.RUNNING,
+            current_step=1,
+            total_steps=6,
+            step_label="Starting AI research agent...",
+            progress=6,
+        )
+
+        start_agent_job(
+            job,
+            {
+                "topic": topic,
+                "year_from": year_from,
+                "year_to": year_to,
+                "max_papers": max_papers,
+                "min_papers": min_papers,
+                "field": field,
+                "user_id": user.id if user else None,
+            },
+        )
+
+        return Response(_serialize_agent_job(job), status=status.HTTP_202_ACCEPTED)
+
+
+class AgentJobStatusView(APIView):
+    """GET /api/agent/jobs/<job_id>/ — Poll live progress and fetch finished result."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, _request, job_id):
+        try:
+            job = AgentJob.objects.get(pk=job_id)
+        except AgentJob.DoesNotExist:
+            return Response({"error": "Agent job not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        # Auto-fail orphaned jobs if the dev server restarted or a worker stalled > 4 minutes
+        if (
+            job.status in (AgentJob.Status.QUEUED, AgentJob.Status.RUNNING)
+            and timezone.now() - job.updated_at > timedelta(minutes=4)
+        ):
+            job.status = AgentJob.Status.FAILED
+            job.step_label = "Failed"
+            job.error_message = (
+                "Agent job stalled or was interrupted by a server restart. Please retry."
+            )
+            job.save(update_fields=["status", "step_label", "error_message", "updated_at"])
+
+        return Response(_serialize_agent_job(job), status=status.HTTP_200_OK)
+
+
+class AnalyzePaperV2View(APIView):
+    """POST /api/analyze-paper — Grounded single-paper analysis (cached in SQLite)."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        body = request.data if isinstance(request.data, dict) else {}
+        paper_payload = body.get("paper") if isinstance(body.get("paper"), dict) else body
+        if not str(paper_payload.get("title") or "").strip():
+            return Response({"error": "Paper title is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            ai_paper = frontend_paper_to_ai_paper(paper_payload)
+            ordered, _ = _analyze_papers_with_cache([ai_paper])
+            if not ordered:
+                return Response(
+                    {"error": "Paper analysis returned no result."},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+            dumped = ordered[0].model_dump()
+            rp = dumped.get("research_problem")
+            meth = dumped.get("methodology")
+            ds = dumped.get("dataset")
+            mr = dumped.get("main_results")
+            lim = dumped.get("limitations")
+            kc = dumped.get("key_contributions")
+
+            return Response(
+                {
+                    "status": dumped.get("status"),
+                    "analysis_basis": dumped.get("analysis_basis"),
+                    "caveat": dumped.get("caveat"),
+                    "missing_information": dumped.get("missing_information") or [],
+                    "summary": dumped.get("summary") or dumped.get("caveat") or "No abstract available.",
+                    "problem": _extract_field_text(rp),
+                    "methodology": _extract_field_text(meth),
+                    "dataset": _extract_field_text(ds),
+                    "mainResults": _extract_field_text(mr),
+                    "limitations": _extract_field_text(lim),
+                    "contributions": _split_contribution_items(_extract_field_text(kc)),
+                    "fields": {
+                        "research_problem": rp,
+                        "methodology": meth,
+                        "dataset": ds,
+                        "main_results": mr,
+                        "limitations": lim,
+                        "key_contributions": kc,
+                    },
+                },
+                status=status.HTTP_200_OK,
+            )
+        except Exception as exc:
+            return _error_response(exc)
+
+
+class ComparePapersV2View(APIView):
+    """POST /api/compare-papers — Cross-paper synthesis + grounded per-paper matrix."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        body = request.data if isinstance(request.data, dict) else {}
+        raw_papers = body.get("papers")
+        if not isinstance(raw_papers, list) or len(raw_papers) < 2:
+            return Response(
+                {"error": "Provide at least 2 papers to compare."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            ai_papers = [
+                frontend_paper_to_ai_paper(item)
+                for item in raw_papers[:6]
+                if isinstance(item, dict)
+            ]
+            analyses, analyses_by_id = _analyze_papers_with_cache(ai_papers)
+            comparison = compare_papers(analyses)
+            comp = comparison.model_dump()
+            mapped = ai_comparison_to_frontend_comparison(ai_papers, analyses_by_id, comparison)
+
+            dimension_rows = [
+                {"label": row["dimension"], "values": row["values"]}
+                for row in mapped["rows"]
+            ]
+            synthesis_summary = " ".join(comp.get("cross_paper_observations") or []) or comp.get(
+                "comparability_warning", ""
+            )
+
+            return Response(
+                {
+                    "similarities": mapped["keySimilarities"],
+                    "differences": mapped["keyDifferences"],
+                    "synthesisSummary": synthesis_summary,
+                    "dimensions": dimension_rows,
+                    "agentComparison": comp,
+                    "analyses": [a.model_dump() for a in analyses],
+                },
+                status=status.HTTP_200_OK,
+            )
+        except Exception as exc:
+            return _error_response(exc)
+
+
+class GenerateReportV2View(APIView):
+    """POST /api/generate-report — Structured 7-section report + deterministic references."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        body = request.data if isinstance(request.data, dict) else {}
+        topic = str(body.get("topic") or "").strip()
+        raw_papers = body.get("papers")
+        if len(topic) < 2:
+            return Response({"error": "Research topic is required."}, status=status.HTTP_400_BAD_REQUEST)
+        if not isinstance(raw_papers, list) or len(raw_papers) < 1:
+            return Response(
+                {"error": "Provide at least 1 paper to generate a report."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            ai_papers = [
+                frontend_paper_to_ai_paper(item)
+                for item in raw_papers[:8]
+                if isinstance(item, dict)
+            ]
+            analyses, _ = _analyze_papers_with_cache(ai_papers)
+            comparison = compare_papers(analyses)
+            report = generate_report(topic, ai_papers, analyses, comparison)
+            rep = report.model_dump()
+
+            overview_items = rep.get("overview_of_selected_papers") or []
+            overview_text = "\n\n".join(
+                f"{item.get('title')}: {item.get('main_research_objective')} "
+                f"Methodology: {item.get('main_methodology')}"
+                for item in overview_items
+            )
+
+            payload = {
+                "title": rep.get("title") or f"Research Overview: {topic}",
+                "introduction": rep.get("introduction") or "",
+                "overview": overview_text,
+                "methodologyComparison": "\n\n".join(
+                    p
+                    for p in [rep.get("methodological_comparison"), rep.get("dataset_comparison")]
+                    if p
+                ),
+                "keyFindings": "\n".join(f"• {item}" for item in (rep.get("key_findings") or [])),
+                "challenges": "\n".join(
+                    f"• {item}" for item in (rep.get("research_challenges_and_limitations") or [])
+                ),
+                "futureDirections": "\n".join(
+                    f"• {item}" for item in (rep.get("potential_research_directions") or [])
+                ),
+                "overviewItems": overview_items,
+                "referencesList": rep.get("references") or [],
+                "caveats": rep.get("caveats") or [],
+                "markdown": rep.get("markdown") or "",
+            }
+
+            if request.user and request.user.is_authenticated:
+                record = ResearchReportRecord.objects.create(
+                    user=request.user,
+                    topic=topic[:500],
+                    title=payload["title"][:500],
+                    report_data=payload,
+                    markdown=payload["markdown"],
+                    saved=True,
+                )
+                payload["recordId"] = record.id
+
+            return Response(payload, status=status.HTTP_200_OK)
+        except Exception as exc:
+            return _error_response(exc)

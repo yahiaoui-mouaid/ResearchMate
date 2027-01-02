@@ -7,6 +7,11 @@ import {
   Plus,
   X,
   FileUp,
+  LayoutGrid,
+  List,
+  ArrowRight,
+  FolderOpen,
+  BookOpen,
 } from 'lucide-react';
 import { CitationStyle, Paper, ReadingStatus } from '../types';
 import { formatCitation } from '../utils/citations';
@@ -38,18 +43,20 @@ export function MyLibraryView({
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [readingFilter, setReadingFilter] = useState<'ALL' | ReadingStatus>('ALL');
+  const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [newCollectionName, setNewCollectionName] = useState('');
   const [showAddCollection, setShowAddCollection] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
 
-  // Import form state
   const [bibtexText, setBibtexText] = useState('');
   const [importTitle, setImportTitle] = useState('');
   const [importAuthors, setImportAuthors] = useState('');
   const [importYear, setImportYear] = useState('2026');
   const [importVenue, setImportVenue] = useState('');
   const [importDoi, setImportDoi] = useState('');
-  const [importCollection, setImportCollection] = useState(collections[0] || 'Clinical Transformers');
+  const [importCollection, setImportCollection] = useState(
+    collections[0] || 'General Reading List'
+  );
 
   const savedPapers = useMemo(() => papers.filter((p) => p.saved), [papers]);
 
@@ -185,57 +192,95 @@ export function MyLibraryView({
     setImportDoi('');
   };
 
+  const readingTabs: Array<{ id: 'ALL' | ReadingStatus; label: string }> = [
+    { id: 'ALL', label: 'All' },
+    { id: 'To Read', label: 'To Read' },
+    { id: 'Reading', label: 'Reading' },
+    { id: 'Completed', label: 'Completed' },
+  ];
+
   return (
-    <div className="max-w-6xl mx-auto px-6 lg:px-12 py-8 lg:py-12 flex flex-col gap-6">
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-brass-astrolabe/40">
-        <div className="flex flex-col gap-2">
-          <h1 className="font-headline text-[32px] lg:text-[36px] leading-[1.16] font-semibold text-primary">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
+      {/* Library Editorial Header */}
+      <header className="surface-ivory rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-t-4 border-t-brass-astrolabe">
+        <div>
+          <span className="font-mono text-[10px] uppercase tracking-widest text-walnut-desk">
+            Personal Bibliography · {savedPapers.length} Saved
+          </span>
+          <h1 className="font-headline text-[34px] leading-tight font-semibold text-primary mt-0.5">
             My Library
           </h1>
-          <p className="font-body text-[16px] text-walnut-desk">
-            Organize saved literature into collections, track reading status, and manage citations.
+          <p className="font-body text-[14.5px] text-on-surface-variant mt-1">
+            Organize saved papers by collection, track reading progress, and copy formatted {citationStyle} citations.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowImportModal(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-md bg-primary text-on-primary font-label text-[14px] font-medium hover:bg-ocean-atlas-hover transition-editorial shrink-0 whitespace-nowrap"
-        >
-          <Upload className="w-[18px] h-[18px]" />
-          <span>Import PDF / BibTeX</span>
-        </button>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="inline-flex p-1 rounded-full bg-surface-container border border-outline">
+            <button
+              type="button"
+              onClick={() => setViewMode('cards')}
+              aria-label="Card grid view"
+              className={`p-2 rounded-full transition-editorial cursor-pointer ${
+                viewMode === 'cards' ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-primary'
+              }`}
+            >
+              <LayoutGrid className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              aria-label="Table view"
+              className={`p-2 rounded-full transition-editorial cursor-pointer ${
+                viewMode === 'table' ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-primary'
+              }`}
+            >
+              <List className="w-4 h-4" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowImportModal(true)}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-[13px] font-semibold hover:bg-ocean-atlas-hover transition-editorial cursor-pointer whitespace-nowrap"
+          >
+            <Upload className="w-4 h-4 text-brass-astrolabe" />
+            <span>Import PDF / BibTeX</span>
+          </button>
+        </div>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Collections & Tags */}
-        <aside className="lg:col-span-3 bg-surface-container-low border border-outline rounded-[10px] p-4 flex flex-col gap-6">
+        {/* Left: Compact Collections & Tags Rail (3 cols) */}
+        <aside className="lg:col-span-3 lg:sticky lg:top-24 surface-paper rounded-3xl p-5 flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between px-2">
-              <span className="font-label text-[12px] font-medium text-on-surface-variant tracking-wide">
+            <div className="flex items-center justify-between px-1">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-wider text-walnut-desk">
+                <FolderOpen className="w-3.5 h-3.5" />
                 Collections
               </span>
               <button
                 type="button"
                 onClick={() => setShowAddCollection((prev) => !prev)}
                 aria-label="Add collection"
-                className="p-1 rounded-sm text-primary hover:bg-parchment/70 transition-editorial"
+                className="w-6 h-6 rounded-full bg-surface-container-low border border-outline flex items-center justify-center text-primary hover:border-primary cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-3.5 h-3.5" />
               </button>
             </div>
 
             {showAddCollection && (
-              <form onSubmit={handleCreateCollection} className="flex gap-1.5 px-1 pb-1">
+              <form onSubmit={handleCreateCollection} className="flex gap-1.5 pt-1">
                 <input
                   type="text"
                   value={newCollectionName}
                   onChange={(e) => setNewCollectionName(e.target.value)}
                   placeholder="Collection name"
-                  className="flex-1 min-w-0 px-2.5 py-1.5 rounded-md bg-surface-container border border-outline text-[12px] focus:outline-none focus:border-primary"
+                  className="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-surface-container-low border border-outline text-[12px] focus:outline-none focus:border-primary"
                 />
                 <button
                   type="submit"
-                  className="px-2.5 py-1.5 rounded-md bg-primary text-on-primary text-[12px] font-medium"
+                  className="px-3 py-1.5 rounded-xl bg-primary text-on-primary text-[11.5px] font-semibold cursor-pointer"
                 >
                   Add
                 </button>
@@ -245,14 +290,14 @@ export function MyLibraryView({
             <button
               type="button"
               onClick={() => setSelectedCollection('ALL')}
-              className={`flex items-center justify-between px-3 py-2 rounded-md font-label text-[13px] font-medium transition-editorial ${
+              className={`flex items-center justify-between px-3.5 py-2 rounded-xl font-label text-[13px] font-medium transition-editorial cursor-pointer ${
                 selectedCollection === 'ALL'
-                  ? 'bg-primary text-on-primary'
-                  : 'text-on-surface hover:bg-surface-container'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface hover:bg-surface-container-low'
               }`}
             >
-              <span>All Saved Papers</span>
-              <span className="font-mono text-[12px] tabular-nums">{savedPapers.length}</span>
+              <span>All Saved</span>
+              <span className="font-mono text-[11px] tabular-nums">{savedPapers.length}</span>
             </button>
 
             {collections.map((col) => {
@@ -263,16 +308,16 @@ export function MyLibraryView({
                   key={col}
                   type="button"
                   onClick={() => setSelectedCollection(col)}
-                  className={`flex items-center justify-between px-3 py-2 rounded-md font-label text-[13px] font-medium transition-editorial text-left ${
+                  className={`flex items-center justify-between px-3.5 py-2 rounded-xl font-label text-[13px] font-medium transition-editorial text-left cursor-pointer ${
                     active
-                      ? 'bg-primary text-on-primary'
-                      : 'text-on-surface hover:bg-surface-container'
+                      ? 'bg-primary text-on-primary shadow-xs'
+                      : 'text-on-surface hover:bg-surface-container-low'
                   }`}
                 >
                   <span className="truncate">{col}</span>
                   <span
-                    className={`font-mono text-[12px] tabular-nums ${
-                      active ? 'text-on-primary/85' : 'text-on-surface-variant'
+                    className={`font-mono text-[11px] tabular-nums ${
+                      active ? 'text-brass-astrolabe' : 'text-on-surface-variant'
                     }`}
                   >
                     {count}
@@ -282,68 +327,81 @@ export function MyLibraryView({
             })}
           </div>
 
-          <div className="pt-4 border-t border-outline flex flex-col gap-2">
-            <span className="font-label text-[12px] font-medium text-on-surface-variant tracking-wide px-2">
-              Tags
-            </span>
-            <div className="flex flex-wrap gap-2 px-2">
-              {allTags.map((tag) => {
-                const active = selectedTag === tag;
-                return (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => setSelectedTag(active ? null : tag)}
-                    className={`px-2.5 py-1 rounded-full font-mono text-[11px] border transition-editorial ${
-                      active
-                        ? 'bg-primary text-on-primary border-primary'
-                        : 'bg-surface-container border-outline text-walnut-desk hover:border-primary'
-                    }`}
-                  >
-                    #{tag}
-                  </button>
-                );
-              })}
+          {allTags.length > 0 && (
+            <div className="pt-4 border-t border-outline flex flex-col gap-2">
+              <span className="font-mono text-[10.5px] uppercase tracking-wider text-walnut-desk px-1">
+                Tags
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {allTags.map((tag) => {
+                  const active = selectedTag === tag;
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => setSelectedTag(active ? null : tag)}
+                      className={`px-2.5 py-1 rounded-full font-mono text-[11px] border transition-editorial cursor-pointer ${
+                        active
+                          ? 'bg-primary text-on-primary border-primary'
+                          : 'bg-surface-container-low border-outline text-walnut-desk hover:border-primary'
+                      }`}
+                    >
+                      #{tag}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </aside>
 
-        {/* Right: Search, Filters & Table */}
+        {/* Right: Search, Filter Pills & Card/Table Library (9 cols) */}
         <section className="lg:col-span-9 flex flex-col gap-4">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-md bg-surface-container border border-outline focus-within:border-primary">
+          <div className="surface-ivory rounded-2xl p-3 flex flex-col md:flex-row items-stretch md:items-center gap-3">
+            <div className="flex-1 flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface-container border border-outline focus-within:border-primary">
               <Search className="w-4 h-4 text-on-surface-variant shrink-0" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search saved papers, authors, or DOIs..."
+                placeholder="Filter by title, author, venue, or DOI..."
                 aria-label="Search library"
-                className="w-full border-0 bg-transparent p-0 text-[14px] text-on-surface focus:outline-none"
+                className="w-full bg-transparent text-[13.5px] text-on-surface focus:outline-none"
               />
             </div>
-            <select
-              value={readingFilter}
-              onChange={(e) => setReadingFilter(e.target.value as 'ALL' | ReadingStatus)}
-              aria-label="Filter by reading status"
-              className="px-3 py-2 rounded-md bg-surface-container-low border border-outline font-label text-[13px] font-medium text-primary focus:outline-none focus:border-primary"
-            >
-              <option value="ALL">All Reading Statuses</option>
-              <option value="Completed">Completed</option>
-              <option value="Reading">Reading</option>
-              <option value="To Read">To Read</option>
-            </select>
+
+            <div className="inline-flex p-1 rounded-full bg-surface-container border border-outline self-start md:self-auto">
+              {readingTabs.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setReadingFilter(t.id)}
+                  className={`px-3 py-1 rounded-full font-label text-[11.5px] font-semibold transition-editorial cursor-pointer whitespace-nowrap ${
+                    readingFilter === t.id
+                      ? 'bg-primary text-on-primary'
+                      : 'text-on-surface-variant hover:text-primary'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="bg-surface-container border border-outline rounded-[10px] overflow-hidden">
-            {filteredPapers.length === 0 ? (
-              <div className="p-10 text-center flex flex-col items-center gap-2">
-                <p className="font-headline text-[22px] font-semibold text-primary">
-                  No papers match these filters
-                </p>
-                <p className="text-[14px] text-on-surface-variant">
-                  Adjust your search query, collection, or tag filter to see saved papers.
-                </p>
+          {filteredPapers.length === 0 ? (
+            <div className="surface-paper rounded-3xl p-12 text-center flex flex-col items-center gap-3">
+              <span className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                <BookOpen className="w-6 h-6" />
+              </span>
+              <h2 className="font-headline text-[24px] font-semibold text-primary">
+                {savedPapers.length === 0 ? 'Your library is empty' : 'No matching papers'}
+              </h2>
+              <p className="text-[13.5px] text-on-surface-variant max-w-md">
+                {savedPapers.length === 0
+                  ? 'Save studies from Discovery or import a BibTeX citation above to organize your reading list.'
+                  : 'Adjust your search query, collection, or reading status filter.'}
+              </p>
+              {savedPapers.length > 0 && (
                 <button
                   type="button"
                   onClick={() => {
@@ -352,26 +410,102 @@ export function MyLibraryView({
                     setReadingFilter('ALL');
                     setSearchQuery('');
                   }}
-                  className="mt-2 px-4 py-2 rounded-md border border-primary/30 text-primary text-[13px] font-medium hover:border-primary"
+                  className="mt-1 px-4 py-2 rounded-full border border-primary/35 text-primary text-[12.5px] font-semibold hover:bg-primary hover:text-on-primary transition-editorial cursor-pointer"
                 >
                   Clear Filters
                 </button>
-              </div>
-            ) : (
+              )}
+            </div>
+          ) : viewMode === 'cards' ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filteredPapers.map((paper) => (
+                <article
+                  key={paper.id}
+                  className="surface-paper rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-primary/45 hover:-translate-y-0.5 transition-editorial"
+                >
+                  <div className="flex flex-col gap-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline font-mono text-[10.5px] text-walnut-desk truncate">
+                        {paper.collection}
+                      </span>
+                      <select
+                        aria-label={`Reading status for ${paper.title}`}
+                        value={paper.readingStatus}
+                        onChange={(e) =>
+                          onUpdateReadingStatus(paper.id, e.target.value as ReadingStatus)
+                        }
+                        className={`px-2.5 py-0.5 rounded-full font-label text-[11px] font-semibold border-0 cursor-pointer ${getStatusBadgeClass(
+                          paper.readingStatus
+                        )}`}
+                      >
+                        <option value="Completed">Completed</option>
+                        <option value="Reading">Reading</option>
+                        <option value="To Read">To Read</option>
+                      </select>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onOpenPaper(paper.id)}
+                      className="text-left font-title text-[16px] leading-snug font-semibold text-primary hover:underline cursor-pointer"
+                    >
+                      {paper.title}
+                    </button>
+
+                    <p className="font-mono text-[11.5px] text-on-surface-variant">
+                      {paper.authors} · {paper.venue} ({paper.year})
+                    </p>
+                  </div>
+
+                  <div className="pt-3 border-t border-outline flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleCopyCitation(paper)}
+                        title={`Copy ${citationStyle} citation`}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container-low border border-outline text-[11.5px] font-medium text-primary hover:border-primary transition-editorial cursor-pointer"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Cite</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRemovePaper(paper.id)}
+                        title="Remove from saved library"
+                        className="p-1.5 rounded-full text-on-surface-variant hover:text-error hover:bg-error-container/50 transition-editorial cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onOpenPaper(paper.id)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary/8 text-primary font-label text-[12px] font-semibold hover:bg-primary hover:text-on-primary transition-editorial cursor-pointer"
+                    >
+                      <span>Open Analysis</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="surface-paper rounded-3xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="bg-surface-container-low border-b border-outline">
-                      <th className="py-3 px-4 font-label text-[12px] font-medium text-on-surface-variant">
+                      <th className="py-3.5 px-5 font-mono text-[10.5px] uppercase tracking-wider text-on-surface-variant">
                         Paper & Collection
                       </th>
-                      <th className="py-3 px-4 font-label text-[12px] font-medium text-on-surface-variant">
+                      <th className="py-3.5 px-4 font-mono text-[10.5px] uppercase tracking-wider text-on-surface-variant">
                         Year
                       </th>
-                      <th className="py-3 px-4 font-label text-[12px] font-medium text-on-surface-variant">
-                        Reading Status
+                      <th className="py-3.5 px-4 font-mono text-[10.5px] uppercase tracking-wider text-on-surface-variant">
+                        Status
                       </th>
-                      <th className="py-3 px-4 font-label text-[12px] font-medium text-on-surface-variant text-right">
+                      <th className="py-3.5 px-5 font-mono text-[10.5px] uppercase tracking-wider text-on-surface-variant text-right">
                         Actions
                       </th>
                     </tr>
@@ -380,21 +514,19 @@ export function MyLibraryView({
                     {filteredPapers.map((paper) => (
                       <tr
                         key={paper.id}
-                        className="hover:bg-surface-container-low transition-editorial"
+                        className="hover:bg-surface-container-low/70 transition-editorial"
                       >
-                        <td className="py-4 px-4">
-                          <div className="flex flex-col gap-1">
-                            <button
-                              type="button"
-                              onClick={() => onOpenPaper(paper.id)}
-                              className="text-left font-title text-[15px] font-semibold text-primary hover:underline"
-                            >
-                              {paper.title}
-                            </button>
-                            <span className="font-mono text-[12px] text-on-surface-variant">
-                              {paper.authors} · {paper.collection}
-                            </span>
-                          </div>
+                        <td className="py-4 px-5">
+                          <button
+                            type="button"
+                            onClick={() => onOpenPaper(paper.id)}
+                            className="text-left font-title text-[14.5px] font-semibold text-primary hover:underline cursor-pointer"
+                          >
+                            {paper.title}
+                          </button>
+                          <p className="font-mono text-[11px] text-on-surface-variant mt-0.5">
+                            {paper.authors} · {paper.collection}
+                          </p>
                         </td>
                         <td className="py-4 px-4 font-mono text-[12px] text-walnut-desk tabular-nums">
                           {paper.year}
@@ -406,7 +538,7 @@ export function MyLibraryView({
                             onChange={(e) =>
                               onUpdateReadingStatus(paper.id, e.target.value as ReadingStatus)
                             }
-                            className={`px-2.5 py-1 rounded-full font-label text-[12px] font-medium border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brass-astrolabe ${getStatusBadgeClass(
+                            className={`px-2.5 py-1 rounded-full font-label text-[11.5px] font-semibold border-0 cursor-pointer ${getStatusBadgeClass(
                               paper.readingStatus
                             )}`}
                           >
@@ -415,30 +547,28 @@ export function MyLibraryView({
                             <option value="To Read">To Read</option>
                           </select>
                         </td>
-                        <td className="py-4 px-4">
+                        <td className="py-4 px-5">
                           <div className="flex items-center justify-end gap-2">
                             <button
                               type="button"
                               onClick={() => handleCopyCitation(paper)}
                               title={`Copy ${citationStyle} citation`}
-                              aria-label={`Copy citation for ${paper.title}`}
-                              className="p-1.5 rounded-md text-on-surface-variant hover:text-primary hover:bg-parchment/60 transition-editorial"
+                              className="p-1.5 rounded-full text-on-surface-variant hover:text-primary hover:bg-parchment/60 cursor-pointer"
                             >
                               <Copy className="w-4 h-4" />
                             </button>
                             <button
                               type="button"
                               onClick={() => onOpenPaper(paper.id)}
-                              className="font-label text-[12px] font-medium text-primary hover:underline whitespace-nowrap"
+                              className="font-label text-[12px] font-semibold text-primary hover:underline cursor-pointer whitespace-nowrap"
                             >
-                              Open Analysis
+                              Analyze
                             </button>
                             <button
                               type="button"
                               onClick={() => onRemovePaper(paper.id)}
                               title="Remove from saved library"
-                              aria-label={`Remove ${paper.title} from library`}
-                              className="p-1.5 rounded-md text-on-surface-variant hover:text-error hover:bg-error-container/40 transition-editorial"
+                              className="p-1.5 rounded-full text-on-surface-variant hover:text-error hover:bg-error-container/40 cursor-pointer"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -449,27 +579,27 @@ export function MyLibraryView({
                   </tbody>
                 </table>
               </div>
-            )}
-          </div>
-          <p className="font-body text-[12px] text-on-surface-variant">
-            Citations copy using your default style: <span className="font-medium text-primary">{citationStyle}</span>. Change this in Settings.
-          </p>
+            </div>
+          )}
         </section>
       </div>
 
-      {/* Import PDF / BibTeX Modal */}
+      {/* Frosted BibTeX / Manual Import Modal */}
       {showImportModal && (
         <div
-          className="fixed inset-0 z-50 bg-ink/45 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0D2C54]/55 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="import-modal-title"
         >
-          <div className="bg-surface-container-low border border-outline rounded-[12px] max-w-xl w-full p-6 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
+          <div className="surface-ivory rounded-3xl max-w-xl w-full p-6 sm:p-7 flex flex-col gap-5 max-h-[90vh] overflow-y-auto animate-editorial-in border-t-4 border-t-brass-astrolabe">
             <div className="flex items-center justify-between border-b border-outline pb-3">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <FileUp className="w-5 h-5 text-primary" />
-                <h2 id="import-modal-title" className="font-headline text-[24px] font-semibold text-primary">
+                <h2
+                  id="import-modal-title"
+                  className="font-headline text-[26px] font-semibold text-primary"
+                >
                   Import Paper or BibTeX
                 </h2>
               </div>
@@ -477,15 +607,15 @@ export function MyLibraryView({
                 type="button"
                 onClick={() => setShowImportModal(false)}
                 aria-label="Close import modal"
-                className="p-1 rounded-md text-on-surface-variant hover:text-primary"
+                className="p-1.5 rounded-full text-on-surface-variant hover:text-primary hover:bg-parchment/60 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="flex flex-col gap-2">
-              <label htmlFor="bibtex-paste" className="font-label text-[12px] font-medium text-on-surface">
-                Paste BibTeX Entry (Optional Auto-Fill)
+              <label htmlFor="bibtex-paste" className="font-label text-[12px] font-semibold text-primary">
+                Paste BibTeX Entry (Auto-Fill)
               </label>
               <textarea
                 id="bibtex-paste"
@@ -493,98 +623,89 @@ export function MyLibraryView({
                 value={bibtexText}
                 onChange={(e) => setBibtexText(e.target.value)}
                 placeholder='@article{smith2026, title={...}, author={...}, journal={...}, year={2026}}'
-                className="w-full px-3 py-2 rounded-md bg-surface-container border border-outline font-mono text-[12px] focus:outline-none focus:border-primary"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-surface-container border border-outline font-mono text-[12px] focus:outline-none focus:border-primary"
               />
               <button
                 type="button"
                 onClick={handleParseBibtex}
-                className="self-start px-3 py-1.5 rounded-md border border-primary/30 text-primary text-[12px] font-medium hover:border-primary"
+                className="self-start px-3.5 py-1.5 rounded-full border border-primary/35 text-primary text-[12px] font-semibold hover:bg-primary hover:text-on-primary transition-editorial cursor-pointer"
               >
                 Parse BibTeX Fields
               </button>
             </div>
 
-            <form onSubmit={handleImportSubmit} className="flex flex-col gap-3 border-t border-outline pt-4">
-              <div className="flex flex-col gap-1">
-                <label htmlFor="import-title" className="font-label text-[12px] font-medium text-on-surface">
+            <form
+              onSubmit={handleImportSubmit}
+              className="flex flex-col gap-3 border-t border-outline pt-4"
+            >
+              <label className="flex flex-col gap-1">
+                <span className="font-label text-[12px] font-semibold text-primary">
                   Paper Title *
-                </label>
+                </span>
                 <input
-                  id="import-title"
                   type="text"
                   required
                   value={importTitle}
                   onChange={(e) => setImportTitle(e.target.value)}
-                  className="px-3 py-2 rounded-md bg-surface-container border border-outline text-[14px] focus:outline-none focus:border-primary"
+                  className="px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline text-[14px] focus:outline-none focus:border-primary"
                 />
-              </div>
+              </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="import-authors" className="font-label text-[12px] font-medium text-on-surface">
-                    Authors
-                  </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-[12px] font-semibold text-primary">Authors</span>
                   <input
-                    id="import-authors"
                     type="text"
                     value={importAuthors}
                     onChange={(e) => setImportAuthors(e.target.value)}
                     placeholder="A. Smith, B. Jones"
-                    className="px-3 py-2 rounded-md bg-surface-container border border-outline text-[14px] focus:outline-none focus:border-primary"
+                    className="px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline text-[14px] focus:outline-none focus:border-primary"
                   />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="import-year" className="font-label text-[12px] font-medium text-on-surface">
-                    Year
-                  </label>
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-[12px] font-semibold text-primary">Year</span>
                   <input
-                    id="import-year"
                     type="number"
                     value={importYear}
                     onChange={(e) => setImportYear(e.target.value)}
-                    className="px-3 py-2 rounded-md bg-surface-container border border-outline font-mono text-[14px] tabular-nums focus:outline-none focus:border-primary"
+                    className="px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline font-mono text-[14px] tabular-nums focus:outline-none focus:border-primary"
                   />
-                </div>
+                </label>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="import-venue" className="font-label text-[12px] font-medium text-on-surface">
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-[12px] font-semibold text-primary">
                     Journal / Conference
-                  </label>
+                  </span>
                   <input
-                    id="import-venue"
                     type="text"
                     value={importVenue}
                     onChange={(e) => setImportVenue(e.target.value)}
                     placeholder="Nature Digital Medicine"
-                    className="px-3 py-2 rounded-md bg-surface-container border border-outline text-[14px] focus:outline-none focus:border-primary"
+                    className="px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline text-[14px] focus:outline-none focus:border-primary"
                   />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="import-doi" className="font-label text-[12px] font-medium text-on-surface">
-                    DOI
-                  </label>
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-[12px] font-semibold text-primary">DOI</span>
                   <input
-                    id="import-doi"
                     type="text"
                     value={importDoi}
                     onChange={(e) => setImportDoi(e.target.value)}
                     placeholder="10.1038/..."
-                    className="px-3 py-2 rounded-md bg-surface-container border border-outline font-mono text-[13px] focus:outline-none focus:border-primary"
+                    className="px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline font-mono text-[13px] focus:outline-none focus:border-primary"
                   />
-                </div>
+                </label>
               </div>
 
-              <div className="flex flex-col gap-1">
-                <label htmlFor="import-collection" className="font-label text-[12px] font-medium text-on-surface">
+              <label className="flex flex-col gap-1">
+                <span className="font-label text-[12px] font-semibold text-primary">
                   Target Collection
-                </label>
+                </span>
                 <select
-                  id="import-collection"
                   value={importCollection}
                   onChange={(e) => setImportCollection(e.target.value)}
-                  className="px-3 py-2 rounded-md bg-surface-container border border-outline text-[14px] focus:outline-none focus:border-primary"
+                  className="px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline text-[14px] focus:outline-none focus:border-primary"
                 >
                   {collections.map((c) => (
                     <option key={c} value={c}>
@@ -592,19 +713,19 @@ export function MyLibraryView({
                     </option>
                   ))}
                 </select>
-              </div>
+              </label>
 
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="flex items-center justify-end gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowImportModal(false)}
-                  className="px-4 py-2 rounded-md border border-outline text-on-surface text-[14px] font-medium hover:bg-surface-container"
+                  className="px-4 py-2 rounded-full border border-outline text-on-surface text-[13px] font-semibold hover:bg-surface-container cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-md bg-primary text-on-primary text-[14px] font-medium hover:bg-ocean-atlas-hover"
+                  className="px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold hover:bg-ocean-atlas-hover cursor-pointer"
                 >
                   Import to Library
                 </button>

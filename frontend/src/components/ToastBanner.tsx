@@ -12,7 +12,7 @@ export function ToastBanner({ toasts, onDismiss }: ToastBannerProps) {
   return (
     <div
       aria-live="polite"
-      className="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"
+      className="no-print fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"
     >
       {toasts.map((toast) => {
         const Icon =
@@ -23,15 +23,15 @@ export function ToastBanner({ toasts, onDismiss }: ToastBannerProps) {
               : Info;
         const toneClasses =
           toast.tone === 'success'
-            ? 'bg-success-container text-on-success-container border-success/30'
+            ? 'bg-surface-container border-success/40 border-l-4 border-l-success text-on-success-container'
             : toast.tone === 'error'
-              ? 'bg-error-container text-on-error-container border-error/30'
-              : 'bg-surface-container-low text-primary border-brass-astrolabe/50';
+              ? 'bg-surface-container border-error/40 border-l-4 border-l-error text-on-error-container'
+              : 'bg-surface-container border-brass-astrolabe/60 border-l-4 border-l-brass-astrolabe text-primary';
 
         return (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-[10px] border shadow-md text-[13px] font-medium ${toneClasses}`}
+            className={`pointer-events-auto animate-editorial-in flex items-start gap-3 px-4 py-3.5 rounded-2xl border shadow-xl shadow-ocean-atlas/12 text-[13px] font-medium ${toneClasses}`}
           >
             <Icon className="w-4 h-4 shrink-0 mt-0.5" />
             <span className="flex-1 leading-snug">{toast.text}</span>
@@ -39,7 +39,7 @@ export function ToastBanner({ toasts, onDismiss }: ToastBannerProps) {
               type="button"
               onClick={() => onDismiss(toast.id)}
               aria-label="Dismiss notification"
-              className="opacity-70 hover:opacity-100 shrink-0"
+              className="opacity-60 hover:opacity-100 shrink-0 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

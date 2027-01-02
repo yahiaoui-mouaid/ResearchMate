@@ -241,3 +241,15 @@ export interface ToastMessage {
   text: string;
   tone: 'success' | 'info' | 'error';
 }
+
+export interface AgentJobState {
+  jobId: string;
+  topic: string;
+  status: 'queued' | 'running' | 'completed' | 'failed';
+  currentStep: number;
+  totalSteps: number;
+  stepLabel: string;
+  progress: number;
+  trace: WorkflowStepRecordUI[];
+  error?: string | null;
+}

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AgentJobState,
   AppRoute,
   AuthAccount,
   ComparisonSynthesis,
@@ -15,14 +16,23 @@ import {
 } from './types';
 import {
   DEFAULT_USER_PROFILE,
+  EMPTY_PROJECT,
   INITIAL_COLLECTIONS,
   INITIAL_COMPARISON_SYNTHESIS,
   INITIAL_PAPERS,
   INITIAL_PROJECTS,
   INITIAL_REPORTS,
 } from './data/seedData';
+import {
+  authFetch,
+  clearStoredTokens,
+  getCurrentUser,
+  getStoredTokens,
+  setStoredTokens,
+} from './services/authApi';
 import { Sidebar } from './components/Sidebar';
 import { ToastBanner } from './components/ToastBanner';
+import { AgentJobBanner } from './components/AgentJobBanner';
 import { OverviewDashboard } from './views/OverviewDashboard';
 import { AgentWorkflowPayload, NewResearchView } from './views/NewResearchView';
 import { ResearchDiscoveryView } from './views/ResearchDiscoveryView';
@@ -33,7 +43,28 @@ import { PaperAnalysisView } from './views/PaperAnalysisView';
 import { SettingsView } from './views/SettingsView';
 import { AuthView } from './views/AuthView';
 
-const STORAGE_KEY = 'researchmate_workspace_v1';
+const LEGACY_STORAGE_KEYS = [
+  'researchmate_workspace_v1',
+  'researchmate_state_v2',
+  'researchmate_state_v3',
+  'researchmate_state_v4',
+];
+const STORAGE_KEY = 'researchmate_workspace_v2';
+const ACTIVE_AGENT_JOB_KEY = 'researchmate_active_agent_job';
+
+function loadStoredAgentJob(): AgentJobState | null {
+  try {
+    const raw = localStorage.getItem(ACTIVE_AGENT_JOB_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as AgentJobState;
+    if (parsed?.jobId && (parsed.status === 'queued' || parsed.status === 'running')) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 interface PersistedWorkspace {
   user: UserProfile;
@@ -51,6 +82,7 @@ interface PersistedWorkspace {
 
 function loadWorkspace(): PersistedWorkspace {
   try {
+    LEGACY_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k));
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PersistedWorkspace>;
@@ -62,12 +94,8 @@ function loadWorkspace(): PersistedWorkspace {
           collections: parsed.collections || INITIAL_COLLECTIONS,
           reports: parsed.reports || INITIAL_REPORTS,
           comparisonSynthesis: parsed.comparisonSynthesis || INITIAL_COMPARISON_SYNTHESIS,
-          selectedCompareIds: parsed.selectedCompareIds || [
-            'paper-selective-triage',
-            'paper-cohort-shift',
-            'paper-conformal-radiology',
-          ],
-          activeProjectId: parsed.activeProjectId || parsed.projects[0]?.id || 'proj-epistemic',
+          selectedCompareIds: parsed.selectedCompareIds || [],
+          activeProjectId: parsed.activeProjectId || parsed.projects[0]?.id || EMPTY_PROJECT.id,
           researchPlan: parsed.researchPlan || null,
           agentTrace: parsed.agentTrace || [],
           agentWarnings: parsed.agentWarnings || [],
@@ -75,7 +103,7 @@ function loadWorkspace(): PersistedWorkspace {
       }
     }
   } catch {
-    // Ignore storage read errors and fall back to seed data
+    // Ignore storage read errors and fall back to clean defaults
   }
   return {
     user: DEFAULT_USER_PROFILE,
@@ -84,12 +112,8 @@ function loadWorkspace(): PersistedWorkspace {
     collections: INITIAL_COLLECTIONS,
     reports: INITIAL_REPORTS,
     comparisonSynthesis: INITIAL_COMPARISON_SYNTHESIS,
-    selectedCompareIds: [
-      'paper-selective-triage',
-      'paper-cohort-shift',
-      'paper-conformal-radiology',
-    ],
-    activeProjectId: INITIAL_PROJECTS[0].id,
+    selectedCompareIds: [],
+    activeProjectId: EMPTY_PROJECT.id,
     researchPlan: null,
     agentTrace: [],
     agentWarnings: [],
@@ -98,14 +122,78 @@ function loadWorkspace(): PersistedWorkspace {
 
 export default function App() {
   const [workspace, setWorkspace] = useState<PersistedWorkspace>(() => loadWorkspace());
-  // Auth session token stays strictly in React memory (never localStorage/sessionStorage).
-  const [authToken, setAuthToken] = useState<string | null>(null);
+  const [authToken, setAuthToken] = useState<string | null>(() => getStoredTokens()?.access ?? null);
   const [authAccount, setAuthAccount] = useState<AuthAccount | null>(null);
-  const [currentRoute, setCurrentRoute] = useState<AppRoute>('overview');
+  const [currentRoute, setCurrentRoute] = useState<AppRoute>('new-research');
   const [activePaperId, setActivePaperId] = useState<string>(
-    () => loadWorkspace().papers[0]?.id || INITIAL_PAPERS[0].id
+    () => loadWorkspace().papers[0]?.id || ''
   );
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [activeAgentJob, setActiveAgentJob] = useState<AgentJobState | null>(() =>
+    loadStoredAgentJob()
+  );
+
+  // Persist active agent job metadata so switching pages or refreshing resumes live polling
+  useEffect(() => {
+    try {
+      if (
+        activeAgentJob &&
+        (activeAgentJob.status === 'queued' || activeAgentJob.status === 'running')
+      ) {
+        localStorage.setItem(ACTIVE_AGENT_JOB_KEY, JSON.stringify(activeAgentJob));
+      } else {
+        localStorage.removeItem(ACTIVE_AGENT_JOB_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [activeAgentJob]);
+
+  // Hydrate authenticated Django user from stored JWT tokens on startup
+  useEffect(() => {
+    const tokens = getStoredTokens();
+    if (!tokens?.access) return;
+    let cancelled = false;
+    getCurrentUser()
+      .then((account: AuthAccount) => {
+        if (cancelled) return;
+        const latestTokens = getStoredTokens();
+        setAuthToken(latestTokens?.access ?? tokens.access);
+        setAuthAccount(account);
+        const fullName =
+          `${account.first_name || ''} ${account.last_name || ''}`.trim() ||
+          account.email.split('@')[0];
+        const initials =
+          account.first_name && account.last_name
+            ? `${account.first_name[0]}${account.last_name[0]}`.toUpperCase()
+            : fullName.slice(0, 2).toUpperCase();
+        setWorkspace((prev) => ({
+          ...prev,
+          user: {
+            ...prev.user,
+            name: fullName,
+            initials,
+            email: account.email,
+            role: account.role,
+            sidebarSubtitle:
+              account.role === 'admin'
+                ? 'System Admin'
+                : account.role === 'manager'
+                  ? 'Research Manager'
+                  : 'Researcher',
+          },
+        }));
+      })
+      .catch(() => {
+        if (cancelled) return;
+        clearStoredTokens();
+        setAuthToken(null);
+        setAuthAccount(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Persist workspace to localStorage
   useEffect(() => {
@@ -148,10 +236,10 @@ export default function App() {
   const activeProject =
     workspace.projects.find((p) => p.id === workspace.activeProjectId) ||
     workspace.projects[0] ||
-    INITIAL_PROJECTS[0];
+    EMPTY_PROJECT;
 
   const activePaper =
-    workspace.papers.find((p) => p.id === activePaperId) || workspace.papers[0];
+    workspace.papers.find((p) => p.id === activePaperId) || workspace.papers[0] || null;
 
   const handleOpenProject = (project: ResearchProject) => {
     setWorkspace((prev) => ({ ...prev, activeProjectId: project.id }));
@@ -174,12 +262,32 @@ export default function App() {
   };
 
   const handleSaveProjectScope = (updates: Partial<ResearchProject>) => {
-    setWorkspace((prev) => ({
-      ...prev,
-      projects: prev.projects.map((p) =>
-        p.id === activeProject.id ? { ...p, ...updates } : p
-      ),
-    }));
+    setWorkspace((prev) => {
+      const exists = prev.projects.some((p) => p.id === activeProject.id);
+      if (!exists) {
+        const created: ResearchProject = {
+          ...EMPTY_PROJECT,
+          ...updates,
+          id: `proj-${Date.now()}`,
+          dateLabel: new Date().toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+          }),
+        };
+        return {
+          ...prev,
+          projects: [created, ...prev.projects],
+          activeProjectId: created.id,
+        };
+      }
+      return {
+        ...prev,
+        projects: prev.projects.map((p) =>
+          p.id === activeProject.id ? { ...p, ...updates } : p
+        ),
+      };
+    });
   };
 
   const handleToggleCompare = (paperId: string) => {
@@ -437,8 +545,35 @@ export default function App() {
     setWorkspace((prev) => {
       const existingIds = new Set(prev.papers.map((item) => item.id));
       const uniqueNew = convertedPapers.filter((p) => !existingIds.has(p.id));
+      const existingProject = prev.projects.find(
+        (p) => p.title.toLowerCase() === result.topic.trim().toLowerCase()
+      );
+      const nextProjects = existingProject
+        ? prev.projects.map((p) =>
+            p.id === existingProject.id
+              ? { ...p, paperCount: convertedPapers.length, status: 'Report Drafted' as const }
+              : p
+          )
+        : [
+            {
+              ...EMPTY_PROJECT,
+              id: `proj-${Date.now()}`,
+              title: result.topic,
+              keywords: result.research_plan.main_keywords || [],
+              dateLabel: new Date().toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+              }),
+              status: 'Report Drafted' as const,
+              paperCount: convertedPapers.length,
+            },
+            ...prev.projects,
+          ];
       return {
         ...prev,
+        projects: nextProjects,
+        activeProjectId: existingProject ? existingProject.id : nextProjects[0].id,
         papers: [...uniqueNew, ...prev.papers],
         selectedCompareIds:
           convertedPapers.length >= 2
@@ -460,10 +595,13 @@ export default function App() {
   };
 
   const handleResetWorkspace = () => {
+    clearStoredTokens();
     setAuthToken(null);
     setAuthAccount(null);
+    setActiveAgentJob(null);
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(ACTIVE_AGENT_JOB_KEY);
     } catch {
       // Ignore
     }
@@ -474,16 +612,137 @@ export default function App() {
       collections: INITIAL_COLLECTIONS,
       reports: INITIAL_REPORTS,
       comparisonSynthesis: INITIAL_COMPARISON_SYNTHESIS,
-      selectedCompareIds: [
-        'paper-selective-triage',
-        'paper-cohort-shift',
-        'paper-conformal-radiology',
-      ],
-      activeProjectId: INITIAL_PROJECTS[0].id,
+      selectedCompareIds: [],
+      activeProjectId: EMPTY_PROJECT.id,
+      researchPlan: null,
+      agentTrace: [],
+      agentWarnings: [],
     });
     navigate('auth');
-    notify('Workspace reset to default academic edition.', 'info');
+    notify('Workspace reset cleanly.', 'info');
   };
+
+  const applyResultRef = useRef(handleApplyAgentResult);
+  applyResultRef.current = handleApplyAgentResult;
+
+  const handleStartFullAgent = useCallback(
+    async (params: {
+      topic: string;
+      yearFrom: number;
+      yearTo: number;
+      maxPapers?: number;
+      minPapers?: number;
+      field?: string;
+    }) => {
+      const res = await authFetch('/api/agent/run', {
+        method: 'POST',
+        body: JSON.stringify(params),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'AI Agent workflow failed to start.');
+      }
+
+      // Support both async 202 job responses and legacy sync responses
+      if (data.jobId) {
+        const nextJob: AgentJobState = {
+          jobId: data.jobId,
+          topic: data.topic || params.topic,
+          status: data.status || 'running',
+          currentStep: data.currentStep ?? 1,
+          totalSteps: data.totalSteps ?? 6,
+          stepLabel: data.stepLabel || 'Starting AI research agent...',
+          progress: data.progress ?? 8,
+          trace: Array.isArray(data.trace) ? data.trace : [],
+          error: null,
+        };
+        setActiveAgentJob(nextJob);
+        notify('AI Agent started in the background — you can freely browse other pages.', 'info');
+        return;
+      }
+
+      applyResultRef.current(data as AgentWorkflowPayload);
+    },
+    [notify]
+  );
+
+  // Poll Django background agent job every 2s until completed or failed
+  const activeJobId = activeAgentJob?.jobId ?? null;
+  const activeJobStatus = activeAgentJob?.status ?? null;
+
+  useEffect(() => {
+    if (!activeJobId || (activeJobStatus !== 'queued' && activeJobStatus !== 'running')) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const pollOnce = async () => {
+      try {
+        const res = await authFetch(`/api/agent/jobs/${activeJobId}/`, { method: 'GET' });
+        if (cancelled) return;
+        if (res.status === 404) {
+          setActiveAgentJob(null);
+          return;
+        }
+        const data = await res.json().catch(() => null);
+        if (cancelled || !data) return;
+
+        if (data.status === 'completed' && data.result) {
+          setActiveAgentJob(null);
+          applyResultRef.current(data.result as AgentWorkflowPayload);
+          const count = data.result.selection?.selected_papers?.length ?? 0;
+          const hasWarnings = (data.result.warnings?.length ?? 0) > 0;
+          notify(
+            `Agent finished: ${count} papers analyzed and report compiled.`,
+            hasWarnings ? 'info' : 'success'
+          );
+          return;
+        }
+
+        if (data.status === 'failed') {
+          const errMsg = data.error || 'AI Agent workflow failed.';
+          setActiveAgentJob((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  status: 'failed',
+                  stepLabel: 'Failed',
+                  error: errMsg,
+                  trace: Array.isArray(data.trace) ? data.trace : prev.trace,
+                }
+              : null
+          );
+          notify(errMsg, 'error');
+          return;
+        }
+
+        setActiveAgentJob({
+          jobId: data.jobId || activeJobId,
+          topic: data.topic || '',
+          status: data.status || 'running',
+          currentStep: data.currentStep ?? 1,
+          totalSteps: data.totalSteps ?? 6,
+          stepLabel: data.stepLabel || 'Working...',
+          progress: data.progress ?? 10,
+          trace: Array.isArray(data.trace) ? data.trace : [],
+          error: null,
+        });
+      } catch {
+        // Keep polling gracefully on transient network blip
+      }
+    };
+
+    void pollOnce();
+    const timer = window.setInterval(() => {
+      void pollOnce();
+    }, 2000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [activeJobId, activeJobStatus, notify]);
 
   const savedCount = workspace.papers.filter((p) => p.saved).length;
 
@@ -494,6 +753,10 @@ export default function App() {
           defaultEmail={workspace.user.email}
           onAuthenticated={(partial, session) => {
             if (session) {
+              setStoredTokens({
+                access: session.accessToken,
+                ...(session.refreshToken ? { refresh: session.refreshToken } : {}),
+              });
               setAuthToken(session.accessToken);
               setAuthAccount(session.account);
             }
@@ -513,7 +776,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-surface text-on-surface">
+    <div className="min-h-screen flex flex-col bg-surface text-on-surface">
       <Sidebar
         currentRoute={currentRoute}
         onNavigate={navigate}
@@ -522,7 +785,7 @@ export default function App() {
         selectedCompareCount={workspace.selectedCompareIds.length}
       />
 
-      <main className="flex-1 min-w-0 bg-surface">
+      <main className="flex-1 min-w-0 w-full animate-editorial-in">
         {currentRoute === 'overview' && (
           <OverviewDashboard
             projects={workspace.projects}
@@ -540,10 +803,12 @@ export default function App() {
             activeProject={activeProject}
             papers={workspace.papers}
             researchPlan={workspace.researchPlan || null}
+            agentJob={activeAgentJob}
+            onStartFullAgent={handleStartFullAgent}
+            onDismissAgentJob={() => setActiveAgentJob(null)}
             onSaveResearchPlan={(researchPlan) =>
               setWorkspace((prev) => ({ ...prev, researchPlan }))
             }
-            onApplyAgentResult={handleApplyAgentResult}
             onNavigate={navigate}
             onSaveProjectScope={handleSaveProjectScope}
             onOpenPaper={handleOpenPaper}
@@ -632,6 +897,12 @@ export default function App() {
         )}
       </main>
 
+      <AgentJobBanner
+        job={activeAgentJob}
+        currentRoute={currentRoute}
+        onNavigate={navigate}
+        onDismiss={() => setActiveAgentJob(null)}
+      />
       <ToastBanner toasts={toasts} onDismiss={dismissToast} />
     </div>
   );

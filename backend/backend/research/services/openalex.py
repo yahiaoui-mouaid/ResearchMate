@@ -73,6 +73,20 @@ def normalize_openalex_work(work: dict[str, Any]) -> dict[str, Any] | None:
 
     abstract = reconstruct_abstract(work.get("abstract_inverted_index"))
 
+    work_type = (work.get("type") or "").strip().lower()
+    if work_type == "article":
+        paper_type = "Journal Article"
+    elif work_type in ("proceedings-article", "conference-paper"):
+        paper_type = "Conference Paper"
+    else:
+        paper_type = "Preprint"
+
+    primary_topic = work.get("primary_topic") or {}
+    field = (primary_topic.get("display_name") or "").strip() or "Interdisciplinary Research"
+    referenced_works_count = int(
+        work.get("referenced_works_count") or len(work.get("referenced_works") or []) or 0
+    )
+
     return {
         "id": work_id,
         "title": title,
@@ -80,6 +94,9 @@ def normalize_openalex_work(work: dict[str, Any]) -> dict[str, Any] | None:
         "affiliations": ", ".join(affiliations[:3]),
         "publication_year": work.get("publication_year"),
         "venue": venue,
+        "field": field,
+        "paperType": paper_type,
+        "referenced_works_count": referenced_works_count,
         "doi": doi,
         "abstract": abstract,
         "paper_url": paper_url,
@@ -125,16 +142,20 @@ def _fetch_single_query(
     timeout: int,
 ) -> tuple[list[dict[str, Any]], int]:
     mailto = os.getenv("OPENALEX_MAILTO", "").strip()
+    api_key = os.getenv("OPENALEX_API_KEY", "").strip()
     params: dict[str, Any] = {
         "search": query,
         "per-page": per_page,
         "select": (
             "id,display_name,title,authorships,publication_year,primary_location,"
-            "doi,abstract_inverted_index,open_access,cited_by_count"
+            "primary_topic,type,doi,abstract_inverted_index,open_access,"
+            "cited_by_count,referenced_works_count"
         ),
     }
     if filter_str:
         params["filter"] = filter_str
+    if api_key:
+        params["api_key"] = api_key
     if mailto:
         params["mailto"] = mailto
 

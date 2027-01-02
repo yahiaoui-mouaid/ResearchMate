@@ -1,6 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ShieldCheck, Users, UserPlus, X, Loader2 } from 'lucide-react';
+import {
+  ShieldCheck,
+  Users,
+  UserPlus,
+  X,
+  Loader2,
+  User,
+  Sliders,
+  Lock,
+  Save,
+  LogIn,
+} from 'lucide-react';
 import { AuthAccount, CitationStyle, ReadingSurface, UserProfile, UserRole } from '../types';
+
+type SettingsTab = 'profile' | 'team' | 'preferences' | 'security';
 
 interface SettingsViewProps {
   user: UserProfile;
@@ -21,11 +34,11 @@ export function SettingsView({
   onOpenAuth,
   onNotify,
 }: SettingsViewProps) {
+  const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
   const [draft, setDraft] = useState<UserProfile>(user);
   const [showSecurityModal, setShowSecurityModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
-  // Role-based User Management state (mirrors Django users/views.py)
   const [teamUsers, setTeamUsers] = useState<AuthAccount[]>([]);
   const [loadingTeam, setLoadingTeam] = useState(false);
   const [roleFilter, setRoleFilter] = useState<'all' | UserRole>('all');
@@ -34,6 +47,10 @@ export function SettingsView({
   const [newMgrLast, setNewMgrLast] = useState('');
   const [newMgrPassword, setNewMgrPassword] = useState('');
   const [creatingMgr, setCreatingMgr] = useState(false);
+
+  useEffect(() => {
+    setDraft(user);
+  }, [user]);
 
   const canManageTeam = Boolean(
     authToken && authAccount && (authAccount.role === 'admin' || authAccount.role === 'manager')
@@ -53,7 +70,7 @@ export function SettingsView({
         setTeamUsers(Array.isArray(list) ? list : []);
       }
     } catch {
-      // Keep UI quiet on transient fetch failure
+      // Quiet fallback on transient fetch failure
     } finally {
       setLoadingTeam(false);
     }
@@ -126,12 +143,12 @@ export function SettingsView({
   };
 
   const handleSave = async () => {
-    const parts = draft.name.replace(/^Dr\.\s+/i, '').trim().split(/\s+/);
+    const parts = draft.name.replace(/^Dr\.\s+/i, '').trim().split(/\s+/).filter(Boolean);
     const initials =
       parts.length >= 2
         ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
-        : draft.name.slice(0, 2).toUpperCase() || 'RM';
-    const sidebarSubtitle = draft.institution.split('—')[0].trim().slice(0, 24) || 'Researcher';
+        : draft.name.slice(0, 2).toUpperCase() || '';
+    const sidebarSubtitle = draft.institution.split('—')[0].trim().slice(0, 24) || '';
 
     if (authToken && authAccount) {
       try {
@@ -144,6 +161,7 @@ export function SettingsView({
           body: JSON.stringify({
             first_name: parts[0] || draft.name,
             last_name: parts.slice(1).join(' '),
+            email: draft.email,
           }),
         });
       } catch {
@@ -159,158 +177,208 @@ export function SettingsView({
     onNotify('Profile and workspace preferences saved.', 'success');
   };
 
+  const navTabs: Array<{ id: SettingsTab; label: string; icon: typeof User; hidden?: boolean }> = [
+    { id: 'profile', label: 'Identity', icon: User },
+    { id: 'team', label: 'Team & Roles', icon: Users, hidden: !canManageTeam },
+    { id: 'preferences', label: 'Preferences', icon: Sliders },
+    { id: 'security', label: 'Security', icon: Lock },
+  ];
+
   return (
-    <div className="max-w-4xl mx-auto px-6 lg:px-12 py-8 lg:py-12 flex flex-col gap-8">
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-brass-astrolabe/40">
-        <div className="flex flex-col gap-2">
-          <h1 className="font-headline text-[32px] lg:text-[36px] leading-[1.16] font-semibold text-primary">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
+      {/* Studio Header */}
+      <header className="surface-ivory rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-t-4 border-t-brass-astrolabe">
+        <div>
+          <span className="font-mono text-[10px] uppercase tracking-widest text-walnut-desk">
+            Workspace Configuration
+          </span>
+          <h1 className="font-headline text-[34px] leading-tight font-semibold text-primary mt-0.5">
             Settings & Profile
           </h1>
-          <p className="font-body text-[16px] text-walnut-desk">
-            Manage your academic identity, citation preferences, team roles, and account security.
+          <p className="font-body text-[14.5px] text-on-surface-variant mt-1">
+            Manage your scholarly identity, team roles, citation defaults, and account controls.
           </p>
         </div>
+
         <button
           type="button"
           onClick={handleSave}
-          className="inline-flex items-center justify-center px-4 py-3 rounded-md bg-primary text-on-primary font-label text-[14px] font-medium hover:bg-ocean-atlas-hover transition-editorial shrink-0 whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-[13px] font-semibold hover:bg-ocean-atlas-hover transition-editorial cursor-pointer shrink-0 whitespace-nowrap"
         >
-          Save Preferences
+          <Save className="w-4 h-4 text-brass-astrolabe" />
+          <span>Save Changes</span>
         </button>
       </header>
 
-      {/* 1. Personal Information */}
-      <section className="bg-surface-container-low border border-outline rounded-[10px] p-6 flex flex-col gap-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-headline text-[22px] font-semibold text-primary">
-            Personal Information
-          </h2>
-          {authAccount ? (
-            <span className="px-2.5 py-0.5 rounded-full bg-brass-astrolabe-soft text-on-warning-container font-mono text-[11px] uppercase">
-              Role: {authAccount.role}
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={onOpenAuth}
-              className="font-label text-[12px] font-medium text-primary underline"
-            >
-              Sign in with JWT account
-            </button>
+      {/* Tabbed Settings Shell */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        {/* Left Vertical Pill Navigation (3 cols) */}
+        <nav className="md:col-span-3 surface-paper rounded-3xl p-3 flex md:flex-col gap-1 overflow-x-auto">
+          {navTabs
+            .filter((t) => !t.hidden)
+            .map(({ id, label, icon: Icon }) => {
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveTab(id)}
+                  className={`flex items-center gap-2.5 px-4 py-2.5 rounded-2xl font-label text-[13px] font-semibold transition-editorial cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-primary text-on-primary shadow-xs'
+                      : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-brass-astrolabe' : ''}`} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+        </nav>
+
+        {/* Right Active Tab Panel (9 cols) */}
+        <div className="md:col-span-9 flex flex-col gap-6">
+          {activeTab === 'profile' && (
+            <section className="surface-paper rounded-3xl p-6 sm:p-7 flex flex-col gap-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-outline">
+                <div>
+                  <h2 className="font-headline text-[24px] font-semibold text-primary">
+                    Academic Identity
+                  </h2>
+                  <p className="font-body text-[13px] text-on-surface-variant">
+                    Synced with your Django + Djoser user profile when signed in.
+                  </p>
+                </div>
+                {authAccount ? (
+                  <span className="px-3 py-1 rounded-full bg-brass-astrolabe-soft text-on-warning-container font-mono text-[11px] uppercase font-semibold">
+                    Role: {authAccount.role}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onOpenAuth}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary/10 text-primary font-label text-[12px] font-semibold hover:bg-primary hover:text-on-primary transition-editorial cursor-pointer"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>Sign In with JWT</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-[12px] font-semibold text-primary">
+                    Full Name
+                  </span>
+                  <input
+                    type="text"
+                    value={draft.name}
+                    onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                    placeholder="Enter your name"
+                    className="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline text-[14px] text-on-surface focus:outline-none focus:border-primary"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-[12px] font-semibold text-primary">
+                    Institution
+                  </span>
+                  <input
+                    type="text"
+                    value={draft.institution}
+                    onChange={(e) => setDraft({ ...draft, institution: e.target.value })}
+                    placeholder="University or lab"
+                    className="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline text-[14px] text-on-surface focus:outline-none focus:border-primary"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-[12px] font-semibold text-primary">
+                    Institutional Email
+                  </span>
+                  <input
+                    type="email"
+                    value={draft.email}
+                    onChange={(e) => setDraft({ ...draft, email: e.target.value })}
+                    placeholder="researcher@institution.edu"
+                    className="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline text-[14px] text-on-surface focus:outline-none focus:border-primary"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-[12px] font-semibold text-primary">ORCID iD</span>
+                  <input
+                    type="text"
+                    value={draft.orcid}
+                    onChange={(e) => setDraft({ ...draft, orcid: e.target.value })}
+                    placeholder="0000-0000-0000-0000"
+                    className="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline font-mono text-[13px] text-on-surface focus:outline-none focus:border-primary"
+                  />
+                </label>
+              </div>
+            </section>
           )}
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="set-name" className="font-label text-[12px] font-medium text-on-surface">
-              Full Name
-            </label>
-            <input
-              id="set-name"
-              type="text"
-              value={draft.name}
-              onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              className="px-3 py-2 rounded-md bg-surface-container border border-outline text-[14px] text-on-surface focus:outline-none focus:border-primary"
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="set-inst" className="font-label text-[12px] font-medium text-on-surface">
-              Institution
-            </label>
-            <input
-              id="set-inst"
-              type="text"
-              value={draft.institution}
-              onChange={(e) => setDraft({ ...draft, institution: e.target.value })}
-              className="px-3 py-2 rounded-md bg-surface-container border border-outline text-[14px] text-on-surface focus:outline-none focus:border-primary"
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="set-email" className="font-label text-[12px] font-medium text-on-surface">
-              Institutional Email
-            </label>
-            <input
-              id="set-email"
-              type="email"
-              value={draft.email}
-              onChange={(e) => setDraft({ ...draft, email: e.target.value })}
-              className="px-3 py-2 rounded-md bg-surface-container border border-outline text-[14px] text-on-surface focus:outline-none focus:border-primary"
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="set-orcid" className="font-label text-[12px] font-medium text-on-surface">
-              ORCID iD
-            </label>
-            <input
-              id="set-orcid"
-              type="text"
-              value={draft.orcid}
-              onChange={(e) => setDraft({ ...draft, orcid: e.target.value })}
-              className="px-3 py-2 rounded-md bg-surface-container border border-outline font-mono text-[13px] text-on-surface focus:outline-none focus:border-primary"
-            />
-          </div>
-        </div>
-      </section>
 
-      {/* Role-Based Team Management (Admin & Manager only) */}
-      {canManageTeam && (
-        <section className="bg-surface-container-low border border-outline rounded-[10px] p-6 flex flex-col gap-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Users className="w-5 h-5 text-primary" />
-              <h2 className="font-headline text-[22px] font-semibold text-primary">
-                {isAdmin ? 'User & Role Management' : 'Managed Researchers'}
-              </h2>
-            </div>
-            {isAdmin && (
-              <select
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value as 'all' | UserRole)}
-                aria-label="Filter users by role"
-                className="px-3 py-1.5 rounded-md bg-surface-container border border-outline font-label text-[12px] text-primary"
-              >
-                <option value="all">All Roles</option>
-                <option value="admin">Admin</option>
-                <option value="manager">Managers</option>
-                <option value="normal">Normal Users</option>
-              </select>
-            )}
-          </div>
+          {activeTab === 'team' && canManageTeam && (
+            <section className="surface-paper rounded-3xl p-6 sm:p-7 flex flex-col gap-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-outline">
+                <div>
+                  <h2 className="font-headline text-[24px] font-semibold text-primary">
+                    {isAdmin ? 'User & Role Management' : 'Managed Researchers'}
+                  </h2>
+                  <p className="font-body text-[13px] text-on-surface-variant">
+                    {isAdmin
+                      ? 'Create Manager accounts and assign roles across the workspace.'
+                      : 'View normal researcher accounts.'}
+                  </p>
+                </div>
+                {isAdmin && (
+                  <select
+                    value={roleFilter}
+                    onChange={(e) => setRoleFilter(e.target.value as 'all' | UserRole)}
+                    aria-label="Filter users by role"
+                    className="px-3.5 py-1.5 rounded-full bg-surface-container-low border border-outline font-label text-[12px] font-semibold text-primary"
+                  >
+                    <option value="all">All Roles</option>
+                    <option value="admin">Admin</option>
+                    <option value="manager">Managers</option>
+                    <option value="normal">Normal Users</option>
+                  </select>
+                )}
+              </div>
 
-          {loadingTeam ? (
-            <div className="flex items-center gap-2 text-[13px] text-walnut-desk py-2">
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Loading users...</span>
-            </div>
-          ) : teamUsers.length === 0 ? (
-            <p className="font-body text-[14px] text-on-surface-variant">
-              No users match this view yet.
-            </p>
-          ) : (
-            <div className="overflow-x-auto border border-outline rounded-md bg-surface-container">
-              <table className="w-full text-left border-collapse text-[13px]">
-                <thead>
-                  <tr className="bg-surface-container-low border-b border-outline font-label text-[11px] text-on-surface-variant">
-                    <th className="py-2.5 px-3">Email</th>
-                    <th className="py-2.5 px-3">Name</th>
-                    <th className="py-2.5 px-3">Role</th>
-                    {isAdmin && <th className="py-2.5 px-3 text-right">Action</th>}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-outline">
+              {loadingTeam ? (
+                <div className="flex items-center gap-2 text-[13px] text-walnut-desk py-4">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Loading users...</span>
+                </div>
+              ) : teamUsers.length === 0 ? (
+                <p className="font-body text-[13.5px] text-on-surface-variant py-4">
+                  No users match this filter.
+                </p>
+              ) : (
+                <div className="flex flex-col gap-2.5">
                   {teamUsers.map((u) => (
-                    <tr key={u.id}>
-                      <td className="py-2.5 px-3 font-mono text-[12px] text-primary">{u.email}</td>
-                      <td className="py-2.5 px-3 text-on-surface">
-                        {`${u.first_name} ${u.last_name}`.trim() || '—'}
-                      </td>
-                      <td className="py-2.5 px-3 font-mono text-[11px] uppercase text-walnut-desk">
-                        {u.role}
-                      </td>
-                      {isAdmin && (
-                        <td className="py-2.5 px-3 text-right">
-                          {u.role === 'admin' ? (
-                            <span className="font-mono text-[11px] text-on-surface-variant">
-                              Locked (single admin)
+                    <div
+                      key={u.id}
+                      className="p-4 rounded-2xl bg-surface-container-low border border-outline flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-title text-[14px] font-semibold text-primary truncate">
+                          {`${u.first_name} ${u.last_name}`.trim() || u.email}
+                        </p>
+                        <p className="font-mono text-[11.5px] text-on-surface-variant truncate">
+                          {u.email}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <span className="px-2.5 py-0.5 rounded-full bg-surface-container border border-outline font-mono text-[10.5px] uppercase text-walnut-desk">
+                          {u.role}
+                        </span>
+                        {isAdmin &&
+                          (u.role === 'admin' ? (
+                            <span className="font-mono text-[10.5px] text-on-surface-variant">
+                              Single Admin
                             </span>
                           ) : (
                             <button
@@ -318,202 +386,217 @@ export function SettingsView({
                               onClick={() =>
                                 handleSwitchRole(u.id, u.role === 'normal' ? 'manager' : 'normal')
                               }
-                              className="px-2.5 py-1 rounded-md border border-primary/30 text-primary font-label text-[11px] font-medium hover:border-primary"
+                              className="px-3 py-1 rounded-full bg-surface-container border border-primary/35 text-primary font-label text-[11.5px] font-semibold hover:bg-primary hover:text-on-primary transition-editorial cursor-pointer"
                             >
                               {u.role === 'normal' ? 'Promote to Manager' : 'Set as Normal'}
                             </button>
-                          )}
-                        </td>
-                      )}
-                    </tr>
+                          ))}
+                      </div>
+                    </div>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </div>
+              )}
+
+              {isAdmin && (
+                <form
+                  onSubmit={handleCreateManager}
+                  className="pt-5 border-t border-outline flex flex-col gap-3"
+                >
+                  <div className="flex items-center gap-2 font-label text-[13px] font-semibold text-primary">
+                    <UserPlus className="w-4 h-4 text-brass-astrolabe" />
+                    <span>Create Manager Account</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input
+                      type="email"
+                      required
+                      placeholder="manager@domain.edu"
+                      value={newMgrEmail}
+                      onChange={(e) => setNewMgrEmail(e.target.value)}
+                      className="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline text-[13px]"
+                    />
+                    <input
+                      type="password"
+                      required
+                      minLength={8}
+                      placeholder="Password (8+ chars)"
+                      value={newMgrPassword}
+                      onChange={(e) => setNewMgrPassword(e.target.value)}
+                      className="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline text-[13px]"
+                    />
+                    <input
+                      type="text"
+                      placeholder="First name"
+                      value={newMgrFirst}
+                      onChange={(e) => setNewMgrFirst(e.target.value)}
+                      className="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline text-[13px]"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Last name"
+                      value={newMgrLast}
+                      onChange={(e) => setNewMgrLast(e.target.value)}
+                      className="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline text-[13px]"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={creatingMgr}
+                    className="self-start inline-flex items-center gap-2 px-5 py-2 rounded-full bg-primary text-on-primary font-label text-[12.5px] font-semibold hover:bg-ocean-atlas-hover disabled:opacity-60 cursor-pointer"
+                  >
+                    {creatingMgr && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>Create Manager</span>
+                  </button>
+                </form>
+              )}
+            </section>
           )}
 
-          {isAdmin && (
-            <form
-              onSubmit={handleCreateManager}
-              className="pt-4 border-t border-outline flex flex-col gap-3"
-            >
-              <div className="flex items-center gap-2 font-label text-[13px] font-medium text-primary">
-                <UserPlus className="w-4 h-4 text-brass-astrolabe" />
-                <span>Create Manager Account (Admin Only)</span>
+          {activeTab === 'preferences' && (
+            <section className="surface-paper rounded-3xl p-6 sm:p-7 flex flex-col gap-6">
+              <div className="pb-4 border-b border-outline">
+                <h2 className="font-headline text-[24px] font-semibold text-primary">
+                  Reading & Citation Preferences
+                </h2>
+                <p className="font-body text-[13px] text-on-surface-variant">
+                  Customize surface tone, bibliographic style, and workspace alerts.
+                </p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                <input
-                  type="email"
-                  required
-                  placeholder="manager@domain.edu"
-                  value={newMgrEmail}
-                  onChange={(e) => setNewMgrEmail(e.target.value)}
-                  className="px-3 py-2 rounded-md bg-surface-container border border-outline text-[13px]"
-                />
-                <input
-                  type="text"
-                  placeholder="First name"
-                  value={newMgrFirst}
-                  onChange={(e) => setNewMgrFirst(e.target.value)}
-                  className="px-3 py-2 rounded-md bg-surface-container border border-outline text-[13px]"
-                />
-                <input
-                  type="text"
-                  placeholder="Last name"
-                  value={newMgrLast}
-                  onChange={(e) => setNewMgrLast(e.target.value)}
-                  className="px-3 py-2 rounded-md bg-surface-container border border-outline text-[13px]"
-                />
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  placeholder="Password (8+ chars)"
-                  value={newMgrPassword}
-                  onChange={(e) => setNewMgrPassword(e.target.value)}
-                  className="px-3 py-2 rounded-md bg-surface-container border border-outline text-[13px]"
-                />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-[12px] font-semibold text-primary">
+                    Default Citation Style
+                  </span>
+                  <select
+                    value={draft.citationStyle}
+                    onChange={(e) =>
+                      setDraft({ ...draft, citationStyle: e.target.value as CitationStyle })
+                    }
+                    className="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline text-[14px]"
+                  >
+                    <option value="APA 7th Edition">APA 7th Edition</option>
+                    <option value="Chicago (Notes & Bibliography)">
+                      Chicago (Notes & Bibliography)
+                    </option>
+                    <option value="MLA 9th Edition">MLA 9th Edition</option>
+                    <option value="IEEE">IEEE</option>
+                  </select>
+                </label>
+
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-[12px] font-semibold text-primary">
+                    Reading Surface
+                  </span>
+                  <select
+                    value={draft.readingSurface}
+                    onChange={(e) => {
+                      const surface = e.target.value as ReadingSurface;
+                      setDraft({ ...draft, readingSurface: surface });
+                      onSaveUser({ ...draft, readingSurface: surface });
+                    }}
+                    className="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline text-[14px]"
+                  >
+                    <option value="parchment">Warm Parchment (Default)</option>
+                    <option value="ivory">High-Clarity Ivory</option>
+                  </select>
+                </label>
               </div>
-              <button
-                type="submit"
-                disabled={creatingMgr}
-                className="self-start inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-on-primary font-label text-[12px] font-medium hover:bg-ocean-atlas-hover disabled:opacity-60"
-              >
-                {creatingMgr && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>Create Manager</span>
-              </button>
-            </form>
+
+              <div className="pt-4 border-t border-outline flex flex-col gap-3">
+                <label className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-surface-container-low border border-outline cursor-pointer">
+                  <span className="font-body text-[13.5px] text-on-surface">
+                    Notify when paper AI analysis completes
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={draft.notifyAnalysisComplete}
+                    onChange={(e) =>
+                      setDraft({ ...draft, notifyAnalysisComplete: e.target.checked })
+                    }
+                    className="w-4 h-4 accent-primary"
+                  />
+                </label>
+                <label className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-surface-container-low border border-outline cursor-pointer">
+                  <span className="font-body text-[13.5px] text-on-surface">
+                    Weekly digest of new citations in tracked topics
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={draft.notifyWeeklyDigest}
+                    onChange={(e) => setDraft({ ...draft, notifyWeeklyDigest: e.target.checked })}
+                    className="w-4 h-4 accent-primary"
+                  />
+                </label>
+              </div>
+            </section>
           )}
-        </section>
-      )}
 
-      {/* 2. Research & Appearance Preferences */}
-      <section className="bg-surface-container-low border border-outline rounded-[10px] p-6 flex flex-col gap-6">
-        <h2 className="font-headline text-[22px] font-semibold text-primary">
-          Research & Appearance Preferences
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="set-citation" className="font-label text-[12px] font-medium text-on-surface">
-              Default Citation Style
-            </label>
-            <select
-              id="set-citation"
-              value={draft.citationStyle}
-              onChange={(e) =>
-                setDraft({ ...draft, citationStyle: e.target.value as CitationStyle })
-              }
-              className="px-3 py-2 rounded-md bg-surface-container border border-outline text-[14px] text-on-surface focus:outline-none focus:border-primary"
-            >
-              <option value="APA 7th Edition">APA 7th Edition</option>
-              <option value="Chicago (Notes & Bibliography)">Chicago (Notes & Bibliography)</option>
-              <option value="MLA 9th Edition">MLA 9th Edition</option>
-              <option value="IEEE">IEEE</option>
-            </select>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="set-theme" className="font-label text-[12px] font-medium text-on-surface">
-              Reading Surface
-            </label>
-            <select
-              id="set-theme"
-              value={draft.readingSurface}
-              onChange={(e) => {
-                const surface = e.target.value as ReadingSurface;
-                setDraft({ ...draft, readingSurface: surface });
-                onSaveUser({ ...draft, readingSurface: surface });
-              }}
-              className="px-3 py-2 rounded-md bg-surface-container border border-outline text-[14px] text-on-surface focus:outline-none focus:border-primary"
-            >
-              <option value="parchment">Warm Parchment (Default)</option>
-              <option value="ivory">High-Clarity Ivory</option>
-            </select>
-          </div>
-        </div>
-      </section>
+          {activeTab === 'security' && (
+            <section className="surface-paper rounded-3xl p-6 sm:p-7 flex flex-col gap-5">
+              <div className="pb-4 border-b border-outline">
+                <h2 className="font-headline text-[24px] font-semibold text-primary">
+                  Security & Workspace Reset
+                </h2>
+                <p className="font-body text-[13px] text-on-surface-variant">
+                  Configure authentication protection or clear local workspace data.
+                </p>
+              </div>
 
-      {/* 3. Notifications */}
-      <section className="bg-surface-container-low border border-outline rounded-[10px] p-6 flex flex-col gap-4">
-        <h2 className="font-headline text-[22px] font-semibold text-primary">Notifications</h2>
-        <label className="flex items-center justify-between gap-4 cursor-pointer">
-          <span className="font-body text-[14px] text-on-surface">
-            Notify when paper AI analysis completes
-          </span>
-          <input
-            type="checkbox"
-            checked={draft.notifyAnalysisComplete}
-            onChange={(e) => setDraft({ ...draft, notifyAnalysisComplete: e.target.checked })}
-            className="w-4 h-4 rounded-sm accent-primary"
-          />
-        </label>
-        <label className="flex items-center justify-between gap-4 pt-3 border-t border-outline cursor-pointer">
-          <span className="font-body text-[14px] text-on-surface">
-            Weekly digest of new citations in tracked topics
-          </span>
-          <input
-            type="checkbox"
-            checked={draft.notifyWeeklyDigest}
-            onChange={(e) => setDraft({ ...draft, notifyWeeklyDigest: e.target.checked })}
-            className="w-4 h-4 rounded-sm accent-primary"
-          />
-        </label>
-      </section>
+              <div className="p-4 rounded-2xl bg-surface-container-low border border-outline flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="font-label text-[14px] font-semibold text-primary">
+                    Two-Factor Authentication (2FA)
+                  </p>
+                  <p className="font-body text-[13px] text-on-surface-variant">
+                    {draft.twoFactorEnabled
+                      ? 'Enabled via institutional authenticator'
+                      : 'Currently disabled'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowSecurityModal(true)}
+                  className="px-4 py-2 rounded-full bg-surface-container border border-primary/35 font-label text-[12px] font-semibold text-primary hover:bg-primary hover:text-on-primary transition-editorial cursor-pointer"
+                >
+                  Manage 2FA
+                </button>
+              </div>
 
-      {/* 4. Security & Account Management */}
-      <section className="bg-surface-container-low border border-outline rounded-[10px] p-6 flex flex-col gap-4">
-        <h2 className="font-headline text-[22px] font-semibold text-primary">
-          Security & Account Management
-        </h2>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <span className="font-label text-[14px] font-medium text-primary">
-              Two-Factor Authentication (2FA)
-            </span>
-            <span className="font-body text-[14px] text-on-surface-variant">
-              {draft.twoFactorEnabled
-                ? 'Enabled via institutional authenticator'
-                : 'Currently disabled'}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowSecurityModal(true)}
-            className="px-4 py-2 rounded-md bg-surface-container border border-primary/30 font-label text-[12px] font-medium text-primary hover:border-primary transition-editorial"
-          >
-            Manage Security
-          </button>
+              <div className="p-4 rounded-2xl bg-error-container/30 border border-error/30 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="font-label text-[14px] font-semibold text-error">
+                    Reset Research Workspace
+                  </p>
+                  <p className="font-body text-[13px] text-on-surface-variant">
+                    Sign out and clear local papers, comparisons, and draft reports from browser storage.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteModal(true)}
+                  className="px-4 py-2 rounded-full bg-error text-on-primary font-label text-[12px] font-semibold hover:opacity-90 transition-editorial cursor-pointer"
+                >
+                  Reset Workspace
+                </button>
+              </div>
+            </section>
+          )}
         </div>
-        <div className="pt-4 border-t border-outline flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <span className="font-label text-[14px] font-medium text-error">
-              Delete Research Account
-            </span>
-            <span className="font-body text-[14px] text-on-surface-variant">
-              Permanently remove saved papers and generated reports from this browser workspace.
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowDeleteModal(true)}
-            className="px-4 py-2 rounded-md bg-error-container text-on-error-container font-label text-[12px] font-medium hover:opacity-90 transition-editorial"
-          >
-            Delete Account
-          </button>
-        </div>
-      </section>
+      </div>
 
       {/* Security Modal */}
       {showSecurityModal && (
         <div
-          className="fixed inset-0 z-50 bg-ink/45 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0D2C54]/55 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-surface-container-low border border-outline rounded-[12px] max-w-md w-full p-6 flex flex-col gap-4">
+          <div className="surface-ivory rounded-3xl max-w-md w-full p-6 flex flex-col gap-4 animate-editorial-in">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-success" />
-                <h3 className="font-headline text-[22px] font-semibold text-primary">
+                <h3 className="font-headline text-[24px] font-semibold text-primary">
                   Security Settings
                 </h3>
               </div>
@@ -521,13 +604,13 @@ export function SettingsView({
                 type="button"
                 onClick={() => setShowSecurityModal(false)}
                 aria-label="Close security dialog"
-                className="p-1 text-on-surface-variant hover:text-primary"
+                className="p-1.5 rounded-full text-on-surface-variant hover:text-primary cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <label className="flex items-center justify-between gap-3 py-3 border-y border-outline cursor-pointer">
-              <span className="text-[14px] text-on-surface">
+              <span className="text-[13.5px] text-on-surface">
                 Require institutional 2FA authenticator
               </span>
               <input
@@ -547,7 +630,7 @@ export function SettingsView({
                 setShowSecurityModal(false);
                 onNotify('Security configuration updated.', 'success');
               }}
-              className="self-end px-4 py-2 rounded-md bg-primary text-on-primary text-[13px] font-medium"
+              className="self-end px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
             >
               Done
             </button>
@@ -555,25 +638,25 @@ export function SettingsView({
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
+      {/* Reset Confirmation Modal */}
       {showDeleteModal && (
         <div
-          className="fixed inset-0 z-50 bg-ink/45 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0D2C54]/55 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-surface-container-low border border-outline rounded-[12px] max-w-md w-full p-6 flex flex-col gap-4">
-            <h3 className="font-headline text-[22px] font-semibold text-error">
+          <div className="surface-ivory rounded-3xl max-w-md w-full p-6 flex flex-col gap-4 animate-editorial-in">
+            <h3 className="font-headline text-[24px] font-semibold text-error">
               Reset Research Workspace?
             </h3>
-            <p className="text-[14px] text-on-surface-variant">
-              This will clear local customizations, saved papers, and reports stored in your browser and return to the sign-in screen.
+            <p className="text-[13.5px] text-on-surface-variant">
+              This clears local customizations, saved papers, and draft reports stored in your browser and returns to the sign-in screen.
             </p>
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex items-center justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setShowDeleteModal(false)}
-                className="px-4 py-2 rounded-md border border-outline text-on-surface text-[13px] font-medium"
+                className="px-4 py-2 rounded-full border border-outline text-on-surface text-[13px] font-semibold cursor-pointer"
               >
                 Cancel
               </button>
@@ -583,7 +666,7 @@ export function SettingsView({
                   setShowDeleteModal(false);
                   onResetWorkspace();
                 }}
-                className="px-4 py-2 rounded-md bg-error text-on-primary text-[13px] font-medium"
+                className="px-5 py-2 rounded-full bg-error text-on-primary text-[13px] font-semibold cursor-pointer"
               >
                 Confirm Reset
               </button>

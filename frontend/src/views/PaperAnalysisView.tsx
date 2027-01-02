@@ -8,6 +8,13 @@ import {
   Loader2,
   AlertCircle,
   ExternalLink,
+  ArrowLeft,
+  Target,
+  FlaskConical,
+  Database,
+  BarChart3,
+  AlertTriangle,
+  Award,
 } from 'lucide-react';
 import { AppRoute, Paper, PaperAnalysis } from '../types';
 import { getDoiUrl } from '../utils/citations';
@@ -40,6 +47,7 @@ export function PaperAnalysisView({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          id: paper.id,
           title: paper.title,
           authors: paper.authors,
           venue: paper.venue,
@@ -63,19 +71,25 @@ export function PaperAnalysisView({
         analysisBasis: data.analysis_basis,
         agentStatus: data.status,
         caveat: data.caveat,
-        missingInformation: Array.isArray(data.missing_information) ? data.missing_information : [],
+        missingInformation: Array.isArray(data.missing_information)
+          ? data.missing_information
+          : [],
         fields: {
           research_problem: data.fields?.research_problem ?? data.research_problem,
           methodology:
             data.fields?.methodology ??
-            (data.methodology && typeof data.methodology === 'object' ? data.methodology : undefined),
+            (data.methodology && typeof data.methodology === 'object'
+              ? data.methodology
+              : undefined),
           dataset:
             data.fields?.dataset ??
             (data.dataset && typeof data.dataset === 'object' ? data.dataset : undefined),
           main_results: data.fields?.main_results ?? data.main_results,
           limitations:
             data.fields?.limitations ??
-            (data.limitations && typeof data.limitations === 'object' ? data.limitations : undefined),
+            (data.limitations && typeof data.limitations === 'object'
+              ? data.limitations
+              : undefined),
           key_contributions: data.fields?.key_contributions ?? data.key_contributions,
         },
       });
@@ -101,9 +115,9 @@ export function PaperAnalysisView({
         ? 'bg-success-container text-on-success-container'
         : field.status === 'unclear'
           ? 'bg-warning-container text-on-warning-container'
-          : 'bg-surface-container border border-outline text-on-surface-variant';
+          : 'bg-surface-container-low border border-outline text-on-surface-variant';
     return (
-      <span className={`px-2 py-0.5 rounded-full font-mono text-[10px] uppercase ${cls}`}>
+      <span className={`px-2 py-0.5 rounded-full font-mono text-[10px] uppercase shrink-0 ${cls}`}>
         {field.status.replace('_', ' ')}
       </span>
     );
@@ -114,61 +128,70 @@ export function PaperAnalysisView({
   ) => {
     if (!field?.evidence) return null;
     return (
-      <blockquote className="pl-2.5 border-l-2 border-brass-astrolabe/60 font-body text-[12px] italic text-walnut-desk">
+      <blockquote className="mt-2 pl-3 py-1 border-l-2 border-brass-astrolabe bg-surface-container-low/70 rounded-r-lg font-body text-[12px] italic text-walnut-desk">
         “{field.evidence}”
       </blockquote>
     );
   };
 
+  const insightCards = [
+    {
+      title: 'Research Problem',
+      icon: Target,
+      value: paper.analysis.problem,
+      field: paper.analysis.fields?.research_problem,
+    },
+    {
+      title: 'Proposed Methodology',
+      icon: FlaskConical,
+      value: paper.analysis.methodology,
+      field: paper.analysis.fields?.methodology,
+    },
+    {
+      title: 'Dataset Used',
+      icon: Database,
+      value: paper.analysis.dataset,
+      field: paper.analysis.fields?.dataset,
+    },
+    {
+      title: 'Main Results',
+      icon: BarChart3,
+      value: paper.analysis.mainResults,
+      field: paper.analysis.fields?.main_results,
+    },
+    {
+      title: 'Limitations',
+      icon: AlertTriangle,
+      value: paper.analysis.limitations,
+      field: paper.analysis.fields?.limitations,
+    },
+  ];
+
   return (
-    <div className="max-w-6xl mx-auto px-6 lg:px-12 py-8 lg:py-12 flex flex-col gap-8">
-      <header className="flex flex-col gap-4 pb-6 border-b border-brass-astrolabe/40">
-        <nav
-          aria-label="Breadcrumb"
-          className="no-print flex items-center gap-2 font-label text-[12px] text-on-surface-variant"
-        >
-          <button type="button" onClick={() => onNavigate('library')} className="hover:text-primary">
-            My Library
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
+      {/* Top Action & Bibliographic Folio Header */}
+      <header className="surface-ivory rounded-3xl p-6 sm:p-7 flex flex-col gap-5 border-t-4 border-t-primary">
+        <div className="no-print flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => onNavigate('discovery')}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container border border-outline font-label text-[12px] font-semibold text-primary hover:border-primary transition-editorial cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Discovery</span>
           </button>
-          <span aria-hidden="true">/</span>
-          <span className="text-primary font-medium">Paper Analysis</span>
-        </nav>
 
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-          <div className="flex flex-col gap-2 max-w-3xl">
-            <h1 className="font-headline text-[32px] lg:text-[36px] leading-[1.16] font-semibold text-primary">
-              {paper.title}
-            </h1>
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[12px] text-walnut-desk">
-              <span>{paper.authors}</span>
-              <span aria-hidden="true">·</span>
-              <span>
-                {paper.venue} ({paper.year})
-              </span>
-              <span aria-hidden="true">·</span>
-              <a
-                href={getDoiUrl(paper.doi)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:text-primary inline-flex items-center gap-1"
-              >
-                <span>DOI: {paper.doi}</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
-          </div>
-
-          <div className="no-print flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={isGenerating}
               onClick={handleGenerateSummary}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-on-primary font-label text-[12px] font-medium hover:bg-ocean-atlas-hover disabled:opacity-60 transition-editorial whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-on-primary font-label text-[12.5px] font-semibold hover:bg-ocean-atlas-hover disabled:opacity-60 transition-editorial cursor-pointer"
             >
               {isGenerating ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                <Sparkles className="w-4 h-4" />
+                <Sparkles className="w-4 h-4 text-brass-astrolabe" />
               )}
               <span>{isGenerating ? 'Analyzing...' : 'Generate Summary'}</span>
             </button>
@@ -176,89 +199,105 @@ export function PaperAnalysisView({
             <button
               type="button"
               onClick={() => onToggleSave(paper.id)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-surface-container-low border border-primary/30 text-primary font-label text-[12px] font-medium hover:border-primary transition-editorial whitespace-nowrap"
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border font-label text-[12.5px] font-semibold transition-editorial cursor-pointer ${
+                paper.saved
+                  ? 'bg-success-container text-on-success-container border-success/30'
+                  : 'bg-surface-container border-outline text-primary hover:border-primary'
+              }`}
             >
               {paper.saved ? (
-                <>
-                  <BookmarkCheck className="w-4 h-4 text-success" />
-                  <span>Analysis Saved</span>
-                </>
+                <BookmarkCheck className="w-4 h-4" />
               ) : (
-                <>
-                  <BookmarkPlus className="w-4 h-4" />
-                  <span>Save Analysis</span>
-                </>
+                <BookmarkPlus className="w-4 h-4" />
               )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-surface-container-low border border-outline text-primary font-label text-[12px] font-medium hover:border-primary transition-editorial whitespace-nowrap"
-            >
-              <Printer className="w-4 h-4" />
-              <span>Export PDF</span>
+              <span>{paper.saved ? 'Saved' : 'Save'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => onComparePaper(paper.id)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-surface-container-low border border-outline text-primary font-label text-[12px] font-medium hover:border-primary transition-editorial whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-container border border-outline font-label text-[12.5px] font-semibold text-primary hover:border-primary transition-editorial cursor-pointer"
             >
               <GitCompareArrows className="w-4 h-4" />
               <span>Compare</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-container border border-outline font-label text-[12.5px] font-semibold text-primary hover:border-primary transition-editorial cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+              <span>PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2.5">
+          <h1 className="font-headline text-[30px] sm:text-[38px] leading-[1.12] font-semibold text-primary">
+            {paper.title}
+          </h1>
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[12px] text-walnut-desk">
+            <span className="px-2.5 py-0.5 rounded-full bg-surface-container border border-outline">
+              {paper.authors}
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full bg-surface-container border border-outline">
+              {paper.venue} ({paper.year})
+            </span>
+            {paper.doi && (
+              <a
+                href={getDoiUrl(paper.doi)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brass-astrolabe-soft text-on-warning-container hover:underline"
+              >
+                <span>DOI: {paper.doi}</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
           </div>
         </div>
       </header>
 
       {error && (
-        <div className="no-print flex items-start gap-2 px-4 py-3 rounded-[10px] bg-error-container text-on-error-container text-[13px] border border-error/25">
+        <div className="no-print flex items-start gap-2.5 px-4 py-3 rounded-2xl bg-error-container text-on-error-container text-[13px] border border-error/25">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Dual-Provenance Analysis Layout */}
-      <div className="print-document grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Extracted Directly from Paper (White Surface) */}
-        <section
-          aria-labelledby="source-extracted-heading"
-          className="lg:col-span-5 bg-surface-container border border-outline rounded-[10px] p-6 flex flex-col gap-6"
-        >
+      {/* Dual-Sheet Provenance Studio */}
+      <div className="print-document grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Verbatim Original Source Sheet (5 cols) */}
+        <section className="lg:col-span-5 lg:sticky lg:top-24 surface-paper rounded-3xl p-6 flex flex-col gap-5">
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-outline">
-            <h2
-              id="source-extracted-heading"
-              className="font-headline text-[22px] font-semibold text-primary"
-            >
-              Extracted from Source
+            <h2 className="font-headline text-[22px] font-semibold text-primary">
+              Verbatim Source
             </h2>
-            <span className="px-3 py-0.5 rounded-full bg-surface-container-low border border-outline font-label text-[11px] font-medium text-walnut-desk whitespace-nowrap">
-              {paper.analysis.analysisBasis === 'full_text' ? 'Full Text' : 'Verbatim Source'}
+            <span className="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline font-mono text-[10.5px] uppercase text-walnut-desk">
+              {paper.analysis.analysisBasis === 'full_text' ? 'Full Text' : 'Abstract'}
             </span>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <h3 className="font-label text-[14px] font-medium text-primary">Abstract</h3>
-            <p className="font-body text-[14px] leading-[22px] text-on-surface">
-              {paper.abstract}
-            </p>
-          </div>
+          <p className="font-body text-[14.5px] leading-[24px] text-on-surface">
+            {paper.abstract}
+          </p>
 
-          <div className="flex flex-col gap-3 pt-4 border-t border-outline">
-            <h3 className="font-label text-[14px] font-medium text-primary">
-              Key References ({paper.references.length} of {paper.totalReferencesCount || paper.references.length})
+          <div className="pt-4 border-t border-outline flex flex-col gap-2.5">
+            <h3 className="font-label text-[12px] font-semibold uppercase tracking-wider text-walnut-desk">
+              Key References ({paper.references.length} of{' '}
+              {paper.totalReferencesCount || paper.references.length})
             </h3>
             {paper.references.length === 0 ? (
               <p className="font-body text-[13px] text-on-surface-variant">
-                No references extracted yet. Attach a PDF or DOI record to index references.
+                No references extracted yet. Use the DOI link above to inspect the complete bibliography.
               </p>
             ) : (
-              <ol className="flex flex-col gap-3 font-body text-[13px] leading-[20px] text-on-surface-variant list-decimal pl-4">
+              <ol className="flex flex-col gap-2.5 font-body text-[12.5px] leading-[19px] text-on-surface-variant list-decimal pl-4">
                 {paper.references.map((ref, idx) => (
                   <li key={idx}>
                     {ref.authors} ({ref.year}). {ref.title}{' '}
-                    <span className="font-mono text-[12px] text-walnut-desk">{ref.venue}</span>.
+                    <span className="font-mono text-[11px] text-walnut-desk">{ref.venue}</span>.
                   </li>
                 ))}
               </ol>
@@ -266,120 +305,75 @@ export function PaperAnalysisView({
           </div>
         </section>
 
-        {/* Right Column: AI-Generated Synthesis (Ivory Surface + Brass Keyline) */}
-        <section
-          aria-labelledby="ai-synthesis-heading"
-          className="lg:col-span-7 bg-surface-container-low border border-outline rounded-[10px] p-6 flex flex-col gap-6"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-brass-astrolabe/45">
-            <h2
-              id="ai-synthesis-heading"
-              className="font-headline text-[22px] font-semibold text-primary"
-            >
-              AI-Generated Analysis
-            </h2>
-            <span className="px-3 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-[11px] font-medium whitespace-nowrap">
-              AI Synthesis — Verify Claims
-            </span>
-          </div>
-
-          {paper.analysis.caveat && (
-            <p className="px-3 py-2 rounded-md bg-surface-container border border-brass-astrolabe/40 font-body text-[12px] text-walnut-desk">
-              {paper.analysis.caveat}
-            </p>
-          )}
-
-          <div className="p-4 rounded-[10px] bg-surface-container border border-brass-astrolabe/60 flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-[18px] h-[18px] text-primary" />
-              <h3 className="font-title text-[16px] font-semibold text-primary">
-                AI-Generated Summary
-              </h3>
+        {/* Right: Grounded AI Bento Breakdown (7 cols) */}
+        <section className="lg:col-span-7 flex flex-col gap-5">
+          {/* Executive Summary Spotlight */}
+          <article className="surface-ivory rounded-3xl p-6 border-2 border-brass-astrolabe/60 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="w-8 h-8 rounded-xl bg-primary text-brass-astrolabe flex items-center justify-center">
+                  <Sparkles className="w-4 h-4" />
+                </span>
+                <h2 className="font-headline text-[24px] font-semibold text-primary">
+                  Grounded Synthesis
+                </h2>
+              </div>
+              <span className="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-mono text-[10.5px] uppercase">
+                Verify Claims
+              </span>
             </div>
-            <p className="font-body text-[14px] leading-[22px] text-on-surface">
+            <p className="font-body text-[14.5px] leading-[23px] text-on-surface">
               {paper.analysis.summary}
             </p>
-          </div>
+            {paper.analysis.caveat && (
+              <p className="px-3.5 py-2 rounded-xl bg-surface-container border border-outline font-mono text-[11px] text-walnut-desk">
+                {paper.analysis.caveat}
+              </p>
+            )}
+          </article>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-outline">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-title text-[15px] font-semibold text-primary">Research Problem</h3>
-                {renderFieldStatusBadge(paper.analysis.fields?.research_problem)}
-              </div>
-              <p className="font-body text-[14px] leading-[22px] text-on-surface">
-                {paper.analysis.problem}
-              </p>
-              {renderEvidenceQuote(paper.analysis.fields?.research_problem)}
-            </div>
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-title text-[15px] font-semibold text-primary">
-                  Proposed Methodology
-                </h3>
-                {renderFieldStatusBadge(paper.analysis.fields?.methodology)}
-              </div>
-              <p className="font-body text-[14px] leading-[22px] text-on-surface">
-                {paper.analysis.methodology}
-              </p>
-              {renderEvidenceQuote(paper.analysis.fields?.methodology)}
-            </div>
-          </div>
+          {/* 2-Column Structured Bento Matrix */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {insightCards.map(({ title, icon: Icon, value, field }) => (
+              <article key={title} className="surface-paper rounded-2xl p-5 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Icon className="w-4 h-4 text-primary shrink-0" />
+                    <h3 className="font-title text-[14px] font-semibold text-primary truncate">
+                      {title}
+                    </h3>
+                  </div>
+                  {renderFieldStatusBadge(field)}
+                </div>
+                <p className="font-body text-[13.5px] leading-[21px] text-on-surface">{value}</p>
+                {renderEvidenceQuote(field)}
+              </article>
+            ))}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-outline">
-            <div className="flex flex-col gap-2">
+            {/* Key Contributions Card */}
+            <article className="surface-paper rounded-2xl p-5 flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-title text-[15px] font-semibold text-primary">Dataset Used</h3>
-                {renderFieldStatusBadge(paper.analysis.fields?.dataset)}
-              </div>
-              <p className="font-body text-[14px] leading-[22px] text-on-surface">
-                {paper.analysis.dataset}
-              </p>
-              {renderEvidenceQuote(paper.analysis.fields?.dataset)}
-            </div>
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-title text-[15px] font-semibold text-primary">Main Results</h3>
-                {renderFieldStatusBadge(paper.analysis.fields?.main_results)}
-              </div>
-              <p className="font-body text-[14px] leading-[22px] text-on-surface tabular-nums">
-                {paper.analysis.mainResults}
-              </p>
-              {renderEvidenceQuote(paper.analysis.fields?.main_results)}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-outline">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-title text-[15px] font-semibold text-primary">Limitations</h3>
-                {renderFieldStatusBadge(paper.analysis.fields?.limitations)}
-              </div>
-              <p className="font-body text-[14px] leading-[22px] text-on-surface">
-                {paper.analysis.limitations}
-              </p>
-              {renderEvidenceQuote(paper.analysis.fields?.limitations)}
-            </div>
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-title text-[15px] font-semibold text-primary">
-                  Key Contributions
-                </h3>
+                <div className="flex items-center gap-2">
+                  <Award className="w-4 h-4 text-brass-astrolabe shrink-0" />
+                  <h3 className="font-title text-[14px] font-semibold text-primary">
+                    Key Contributions
+                  </h3>
+                </div>
                 {renderFieldStatusBadge(paper.analysis.fields?.key_contributions)}
               </div>
-              <ul className="flex flex-col gap-1.5 font-body text-[14px] leading-[21px] text-on-surface list-disc pl-4">
+              <ul className="list-disc pl-4 space-y-1 font-body text-[13.5px] leading-[20px] text-on-surface">
                 {paper.analysis.contributions.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
               </ul>
               {renderEvidenceQuote(paper.analysis.fields?.key_contributions)}
-            </div>
+            </article>
           </div>
 
           {paper.analysis.missingInformation && paper.analysis.missingInformation.length > 0 && (
-            <div className="pt-4 border-t border-outline flex flex-col gap-2">
-              <h3 className="font-label text-[12px] font-medium text-walnut-desk uppercase tracking-wide">
-                Information Missing from Retrieved Source
+            <div className="surface-ivory rounded-2xl p-5 border border-brass-astrolabe/45 flex flex-col gap-2">
+              <h3 className="font-mono text-[11px] font-semibold text-walnut-desk uppercase tracking-wider">
+                Missing from Retrieved Source
               </h3>
               <ul className="list-disc pl-4 space-y-1 font-body text-[13px] text-on-surface-variant">
                 {paper.analysis.missingInformation.map((item, idx) => (

@@ -15,7 +15,7 @@ from ai.schemas import (
     ResearchPlan,
     ResearchReport,
 )
-from research.models import PaperAnalysisCache, ResearchReportRecord, SavedPaper
+from research.models import AgentJob, PaperAnalysisCache, ResearchReportRecord, SavedPaper
 from research.services.openalex import normalize_openalex_work, reconstruct_abstract
 
 User = get_user_model()
@@ -281,3 +281,82 @@ class ResearchAPITests(APITestCase):
         self.assertEqual(del_res.status_code, status.HTTP_200_OK)
         self.assertTrue(del_res.data["deleted"])
         self.assertEqual(SavedPaper.objects.filter(user=self.user).count(), 0)
+
+    @patch("research.views.search_openalex", autospec=True)
+    @patch("research.views.create_research_plan", autospec=True)
+    def test_v2_health_discover_and_plan_endpoints(self, mock_plan, mock_openalex):
+        health = self.client.get("/api/health")
+        self.assertEqual(health.status_code, status.HTTP_200_OK)
+        self.assertEqual(health.data["status"], "ok")
+
+        mock_plan.return_value = ResearchPlan(
+            original_topic="Fall Detection",
+            interpreted_research_question="How does deep learning detect falls?",
+            main_keywords=["fall", "detection"],
+            suggested_search_queries=["fall detection deep learning"],
+            suggested_analysis_focus="Compare models.",
+        )
+        plan_res = self.client.post("/api/agent/plan", {"topic": "Fall Detection"}, format="json")
+        self.assertEqual(plan_res.status_code, status.HTTP_200_OK, plan_res.data)
+        self.assertEqual(plan_res.data["plan"]["original_topic"], "Fall Detection")
+
+        mock_openalex.return_value = (
+            [
+                {
+                    "id": "https://openalex.org/W2",
+                    "title": "Wearable Fall Detection",
+                    "authors": ["Alice Smith"],
+                    "publication_year": 2025,
+                    "venue": "Sensors",
+                    "field": "Machine Learning",
+                    "paperType": "Journal Article",
+                    "referenced_works_count": 12,
+                    "doi": "https://doi.org/10.1000/fall.2",
+                    "abstract": "Abstract text here.",
+                    "open_access_url": "https://example.org/w2.pdf",
+                    "cited_by_count": 9,
+                }
+            ],
+            1,
+        )
+        disc_res = self.client.post(
+            "/api/discover-papers",
+            {"topic": "Fall Detection", "count": 5},
+            format="json",
+        )
+        self.assertEqual(disc_res.status_code, status.HTTP_200_OK, disc_res.data)
+        self.assertEqual(disc_res.data["papers"][0]["openAlexId"], "https://openalex.org/W2")
+        self.assertEqual(disc_res.data["papers"][0]["doi"], "10.1000/fall.2")
+
+    @patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"})
+    @patch("research.views.start_agent_job", autospec=True)
+    def test_v2_async_agent_run_and_job_status_polling(self, mock_start):
+        res = self.client.post(
+            "/api/agent/run",
+            {"topic": "Fall Detection Using Deep Learning", "maxPapers": 4},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_202_ACCEPTED, res.data)
+        self.assertEqual(res.data["status"], "running")
+        job_id = res.data["jobId"]
+        self.assertEqual(mock_start.call_count, 1)
+
+        # Poll while running
+        poll1 = self.client.get(f"/api/agent/jobs/{job_id}/")
+        self.assertEqual(poll1.status_code, status.HTTP_200_OK)
+        self.assertEqual(poll1.data["status"], "running")
+        self.assertNotIn("result", poll1.data)
+
+        # Simulate worker completion
+        AgentJob.objects.filter(pk=job_id).update(
+            status=AgentJob.Status.COMPLETED,
+            current_step=6,
+            progress=100,
+            step_label="Completed",
+            result_data={"topic": "Fall Detection Using Deep Learning", "status": "completed"},
+        )
+        poll2 = self.client.get(f"/api/agent/jobs/{job_id}/")
+        self.assertEqual(poll2.status_code, status.HTTP_200_OK)
+        self.assertEqual(poll2.data["status"], "completed")
+        self.assertEqual(poll2.data["progress"], 100)
+        self.assertEqual(poll2.data["result"]["topic"], "Fall Detection Using Deep Learning")

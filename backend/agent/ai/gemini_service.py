@@ -75,9 +75,17 @@ def _classify_api_exception(exc: Exception, *, model: str) -> GeminiAPIError:
     lower = message.lower()
 
     if status_code == 429 or "rate limit" in lower or "resource_exhausted" in lower or "quota" in lower:
+        is_daily = "per day" in lower or "daily" in lower
         return GeminiRateLimitError(
-            f"Gemini API rate limit or quota reached while calling model '{model}'.",
+            (
+                f"Daily Gemini API quota reached for model '{model}'. "
+                "Switch GEMINI_MODEL in .env (e.g. gemini-3.5-flash or gemini-2.5-flash) "
+                "or wait for the quota to reset."
+                if is_daily
+                else f"Gemini API rate limit or quota reached while calling model '{model}'."
+            ),
             status_code=status_code or 429,
+            retryable=not is_daily,
             cause=exc,
         )
 
@@ -171,7 +179,12 @@ class GeminiService:
         timeout_ms = int(self.settings.timeout_seconds * 1000)
         self._client = genai.Client(
             api_key=self.settings.gemini_api_key,
-            http_options={"timeout": timeout_ms},
+            http_options={
+                "timeout": timeout_ms,
+                # Disable SDK's built-in Retry-After sleep (which can block for hours on daily 429s);
+                # GeminiService handles short transient retries explicitly.
+                "retry_options": {"attempts": 1},
+            },
         )
         return self._client
 

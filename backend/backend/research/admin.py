@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from research.models import PaperAnalysisCache, ResearchReportRecord, SavedPaper
+from research.models import AgentJob, PaperAnalysisCache, ResearchReportRecord, SavedPaper
+
+
+@admin.register(AgentJob)
+class AgentJobAdmin(admin.ModelAdmin):
+    list_display = ("id", "topic", "status", "current_step", "progress", "updated_at")
+    list_filter = ("status",)
+    search_fields = ("topic", "id")
+    ordering = ("-created_at",)
 
 
 @admin.register(PaperAnalysisCache)

@@ -40,12 +40,13 @@ class GeminiRateLimitError(GeminiAPIError):
         message: str = "Gemini API rate limit exceeded.",
         *,
         status_code: int | None = 429,
+        retryable: bool = True,
         cause: Exception | None = None,
     ) -> None:
         super().__init__(
             message,
             status_code=status_code,
-            retryable=True,
+            retryable=retryable,
             cause=cause,
         )
 
