@@ -13,6 +13,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { LogoPlaque } from '../components/LogoPlaque';
+import { apiUrl } from '../config/api';
 import { AuthAccount, UserProfile } from '../types';
 
 type AuthTab = 'login' | 'register' | 'recovery';
@@ -87,7 +88,7 @@ export function AuthView({ defaultEmail, onAuthenticated, onNotify }: AuthViewPr
   };
 
   const fetchCurrentUser = async (accessToken: string): Promise<AuthAccount> => {
-    const meRes = await fetch('/api/auth/users/me/', {
+    const meRes = await fetch(apiUrl('/api/auth/users/me/'), {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     const meData = await meRes.json();
@@ -102,7 +103,7 @@ export function AuthView({ defaultEmail, onAuthenticated, onNotify }: AuthViewPr
     setError(null);
     setBusy(true);
     try {
-      const res = await fetch('/api/auth/jwt/create/', {
+      const res = await fetch(apiUrl('/api/auth/jwt/create/'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -133,7 +134,7 @@ export function AuthView({ defaultEmail, onAuthenticated, onNotify }: AuthViewPr
     }
     setBusy(true);
     try {
-      const res = await fetch('/api/auth/users/', {
+      const res = await fetch(apiUrl('/api/auth/users/'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -149,7 +150,7 @@ export function AuthView({ defaultEmail, onAuthenticated, onNotify }: AuthViewPr
         throw new Error(formatApiError(created, 'Unable to create account.'));
       }
 
-      const loginRes = await fetch('/api/auth/jwt/create/', {
+      const loginRes = await fetch(apiUrl('/api/auth/jwt/create/'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

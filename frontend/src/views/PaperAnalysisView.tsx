@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { apiUrl } from '../config/api';
 import {
   Sparkles,
   BookmarkPlus,
@@ -43,7 +44,7 @@ export function PaperAnalysisView({
     setIsGenerating(true);
     setError(null);
     try {
-      const res = await fetch('/api/analyze-paper', {
+      const res = await fetch(apiUrl('/api/analyze-paper'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

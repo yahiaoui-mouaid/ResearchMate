@@ -1,3 +1,5 @@
+import { apiUrl } from '../config/api';
+
 const TOKENS_KEY = 'researchmate_auth_tokens';
 
 export function getStoredTokens() {
@@ -107,7 +109,7 @@ export async function refreshAccessToken() {
     return null;
   }
 
-  const res = await fetch('/api/auth/jwt/refresh/', {
+  const res = await fetch(apiUrl('/api/auth/jwt/refresh/'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ refresh: tokens.refresh }),
@@ -144,12 +146,13 @@ export async function authFetch(url, options = {}) {
     headers.Authorization = `Bearer ${tokens.access}`;
   }
 
-  let res = await fetch(url, { ...options, headers });
+  const targetUrl = apiUrl(url);
+  let res = await fetch(targetUrl, { ...options, headers });
 
   if (res.status === 401 && tokens?.refresh) {
     const newAccess = await refreshAccessToken();
     if (newAccess) {
-      res = await fetch(url, {
+      res = await fetch(targetUrl, {
         ...options,
         headers: { ...headers, Authorization: `Bearer ${newAccess}` },
       });
@@ -162,7 +165,7 @@ export async function authFetch(url, options = {}) {
 // --- Djoser authentication endpoints ---
 
 export async function loginWithDjoser({ email, password }) {
-  const res = await fetch('/api/auth/jwt/create/', {
+  const res = await fetch(apiUrl('/api/auth/jwt/create/'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: email.trim(), password }),
@@ -176,7 +179,7 @@ export async function loginWithDjoser({ email, password }) {
 }
 
 export async function signupWithDjoser({ email, password, first_name = '', last_name = '' }) {
-  const res = await fetch('/api/auth/users/', {
+  const res = await fetch(apiUrl('/api/auth/users/'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

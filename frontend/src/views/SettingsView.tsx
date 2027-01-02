@@ -12,6 +12,7 @@ import {
   LogIn,
 } from 'lucide-react';
 import { AuthAccount, CitationStyle, ReadingSurface, UserProfile, UserRole } from '../types';
+import { apiUrl } from '../config/api';
 
 type SettingsTab = 'profile' | 'team' | 'preferences' | 'security';
 
@@ -62,7 +63,7 @@ export function SettingsView({
     setLoadingTeam(true);
     try {
       const query = roleFilter !== 'all' ? `?role=${roleFilter}` : '';
-      const res = await fetch(`/api/users/${query}`, {
+      const res = await fetch(apiUrl(`/api/users/${query}`), {
         headers: { Authorization: `Bearer ${authToken}` },
       });
       if (res.ok) {
@@ -85,7 +86,7 @@ export function SettingsView({
     if (!authToken || !isAdmin) return;
     setCreatingMgr(true);
     try {
-      const res = await fetch('/api/users/managers/', {
+      const res = await fetch(apiUrl('/api/users/managers/'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -123,7 +124,7 @@ export function SettingsView({
   const handleSwitchRole = async (targetId: number, nextRole: 'normal' | 'manager') => {
     if (!authToken || !isAdmin) return;
     try {
-      const res = await fetch(`/api/users/${targetId}/role/`, {
+      const res = await fetch(apiUrl(`/api/users/${targetId}/role/`), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -152,7 +153,7 @@ export function SettingsView({
 
     if (authToken && authAccount) {
       try {
-        await fetch('/api/auth/users/me/', {
+        await fetch(apiUrl('/api/auth/users/me/'), {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',

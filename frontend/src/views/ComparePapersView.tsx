@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { AppRoute, ComparisonSynthesis, Paper, WorkflowStepCompletion } from '../types';
 import { WorkflowBar } from '../components/WorkflowBar';
+import { apiUrl } from '../config/api';
 
 interface ComparePapersViewProps {
   papers: Paper[];
@@ -76,7 +77,7 @@ export function ComparePapersView({
     setIsGenerating(true);
     setError(null);
     try {
-      const res = await fetch('/api/compare-papers', {
+      const res = await fetch(apiUrl('/api/compare-papers'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

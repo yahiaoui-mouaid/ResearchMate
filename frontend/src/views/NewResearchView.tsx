@@ -13,6 +13,7 @@ import {
   Ban,
 } from 'lucide-react';
 import { AVAILABLE_DISCIPLINES } from '../data/seedData';
+import { apiUrl } from '../config/api';
 import {
   AgentJobState,
   AppRoute,
@@ -245,7 +246,7 @@ export function NewResearchView({
     setIsPlanning(true);
     setLocalError(null);
     try {
-      const res = await fetch('/api/agent/plan', {
+      const res = await fetch(apiUrl('/api/agent/plan'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ topic: trimmed, yearFrom, yearTo }),

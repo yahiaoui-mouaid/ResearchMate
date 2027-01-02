@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { apiUrl } from '../config/api';
 import {
   Search,
   GitCompareArrows,
@@ -98,7 +99,7 @@ export function ResearchDiscoveryView({
     const effectiveYearTo = activeProject.yearTo;
 
     try {
-      const res = await fetch('/api/discover-papers', {
+      const res = await fetch(apiUrl('/api/discover-papers'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

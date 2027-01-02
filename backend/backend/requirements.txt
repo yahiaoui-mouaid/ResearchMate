@@ -4,15 +4,14 @@ djoser>=2.3,<3.0
 djangorestframework-simplejwt>=5.5,<6.0
 django-cors-headers>=4.9,<5.0
 python-dotenv>=1.2,<2.0
+gunicorn>=23.0,<24.0
+
 # ResearchMate AI Module Dependencies
 # Official Google Gen AI SDK (Interactions API support; >=3.8.0 recommended for latest v1 defaults)
 google-genai>=2.8.0
 
 # Data validation and structured outputs (Pydantic v2)
 pydantic>=2.7.0
-
-# Environment variable loading from .env files
-python-dotenv>=1.0.0
 
 # Testing (offline unit and integration tests)
 pytest>=8.0.0

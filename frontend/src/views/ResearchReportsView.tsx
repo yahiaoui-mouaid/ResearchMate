@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { apiUrl } from '../config/api';
 import {
   Copy,
   Check,
@@ -142,7 +143,7 @@ export function ResearchReportsView({
     setIsGenerating(true);
     setError(null);
     try {
-      const res = await fetch('/api/generate-report', {
+      const res = await fetch(apiUrl('/api/generate-report'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
