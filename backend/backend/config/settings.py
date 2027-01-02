@@ -5,11 +5,17 @@ Django settings for config project.
 from datetime import timedelta
 import os
 from pathlib import Path
+import sys
 
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Expose `backend/agent/` so Django apps can import `from ai import ...`.
+AGENT_DIR = BASE_DIR.parent / "agent"
+if str(AGENT_DIR) not in sys.path:
+    sys.path.insert(0, str(AGENT_DIR))
 
 # Load environment variables from repo root .env and local backend .env if present.
 load_dotenv(BASE_DIR.parent.parent / ".env")
@@ -46,6 +52,7 @@ INSTALLED_APPS = [
     "djoser",
     # Local apps
     "users",
+    "research",
 ]
 
 MIDDLEWARE = [

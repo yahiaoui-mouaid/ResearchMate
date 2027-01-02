@@ -10,6 +10,18 @@ import {
   getStoredTokens,
   mapApiUserToProfile,
 } from './services/authApi';
+import {
+  analyzeResearchPaper,
+  compareResearchPapers,
+  createSavedReportRecord,
+  fetchSavedLibrary,
+  fetchSavedReports,
+  generateResearchReport,
+  removePaperFromLibrary,
+  savePaperToLibrary,
+  searchResearch,
+  updateSavedReportRecord,
+} from './services/researchApi';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { NewResearchPage } from './pages/new-research/NewResearchPage';
 import { DiscoveryPage } from './pages/discovery/DiscoveryPage';
@@ -50,6 +62,7 @@ export default function App() {
   const [totalEstimated, setTotalEstimated] = useState(saved?.totalEstimated ?? 0);
   const [selectedPaperIds, setSelectedPaperIds] = useState(saved?.selectedPaperIds ?? []);
   const [savedPaperIds, setSavedPaperIds] = useState(saved?.savedPaperIds ?? []);
+  const [libraryPapers, setLibraryPapers] = useState(saved?.libraryPapers ?? []);
   const [activePaperId, setActivePaperId] = useState(saved?.papers?.[0]?.id ?? null);
   const [groundedSources, setGroundedSources] = useState([]);
   const [comparison, setComparison] = useState(saved?.comparison ?? null);
@@ -81,6 +94,74 @@ export default function App() {
     };
   }, []);
 
+  // Hydrate persisted Library and latest Report from Django SQLite when signed in
+  useEffect(() => {
+    if (!user.isAuthenticated) return;
+    let cancelled = false;
+
+    fetchSavedLibrary()
+      .then((records) => {
+        if (cancelled) return;
+        const hydrated = records
+          .map((rec) => ({
+            ...(rec.paper_data || {}),
+            id: rec.paper_id,
+            collection: rec.collection || rec.paper_data?.collection || 'General Reading List',
+          }))
+          .filter((p) => Boolean(p.id && p.title));
+        setLibraryPapers(hydrated);
+        setSavedPaperIds(hydrated.map((p) => p.id));
+      })
+      .catch(() => {
+        // Keep local library state if offline
+      });
+
+    fetchSavedReports()
+      .then((records) => {
+        if (cancelled || records.length === 0) return;
+        const latest = records[0];
+        if (!latest?.report_data) return;
+        setReport((current) => {
+          if (current) return current;
+          const data = latest.report_data;
+          const generatedDate = latest.created_at
+            ? new Date(latest.created_at).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+              })
+            : '';
+          return {
+            id: `report-${latest.id}`,
+            recordId: latest.id,
+            title: latest.title || data.title || 'Research Report',
+            paperIds: data.paperIds || [],
+            generatedDate,
+            lastSavedLabel: 'SAVED IN WORKSPACE',
+            updatedAt: latest.updated_at || new Date().toISOString(),
+            status: 'SAVED',
+            saved: Boolean(latest.saved),
+            introduction: data.introduction || '',
+            paperOverviews: data.paperOverviews || [],
+            methodologyComparison: data.methodologyComparison || '',
+            keyFindings: data.keyFindings || [],
+            challenges: data.challenges || '',
+            futureDirections: data.futureDirections || [],
+            markdown: latest.markdown || data.markdown || '',
+            references: data.references || [],
+            sections: data.sections || [],
+          };
+        });
+      })
+      .catch(() => {
+        // Ignore if offline
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user.isAuthenticated]);
+
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState(null);
 
@@ -111,6 +192,7 @@ export default function App() {
           totalEstimated,
           selectedPaperIds,
           savedPaperIds,
+          libraryPapers,
           comparison,
           report,
         }),
@@ -118,23 +200,40 @@ export default function App() {
     } catch {
       // Ignore storage quota errors gracefully
     }
-  }, [user, inquiry, papers, totalEstimated, selectedPaperIds, savedPaperIds, comparison, report]);
+  }, [
+    user,
+    inquiry,
+    papers,
+    totalEstimated,
+    selectedPaperIds,
+    savedPaperIds,
+    libraryPapers,
+    comparison,
+    report,
+  ]);
+
+  const allKnownPapers = useMemo(() => {
+    const map = new Map();
+    libraryPapers.forEach((p) => map.set(p.id, p));
+    papers.forEach((p) => map.set(p.id, p));
+    return Array.from(map.values());
+  }, [papers, libraryPapers]);
 
   const selectedPapers = useMemo(
-    () => papers.filter((p) => selectedPaperIds.includes(p.id)),
-    [papers, selectedPaperIds],
+    () => allKnownPapers.filter((p) => selectedPaperIds.includes(p.id)),
+    [allKnownPapers, selectedPaperIds],
   );
 
-  const savedPapers = useMemo(
-    () => papers.filter((p) => savedPaperIds.includes(p.id)),
-    [papers, savedPaperIds],
-  );
+  const savedPapers = useMemo(() => {
+    if (libraryPapers.length > 0) return libraryPapers;
+    return papers.filter((p) => savedPaperIds.includes(p.id));
+  }, [libraryPapers, papers, savedPaperIds]);
 
   const citedPapers = useMemo(() => {
     const reportIds = report?.paperIds ?? [];
     const ids = reportIds.length > 0 ? reportIds : selectedPaperIds;
-    return papers.filter((p) => ids.includes(p.id));
-  }, [papers, report?.paperIds, selectedPaperIds]);
+    return allKnownPapers.filter((p) => ids.includes(p.id));
+  }, [allKnownPapers, report?.paperIds, selectedPaperIds]);
 
   const toggleSelectPaper = (paperId) => {
     setSelectedPaperIds((prev) =>
@@ -143,12 +242,30 @@ export default function App() {
   };
 
   const handleSavePaper = (paperId, collection) => {
+    const target = allKnownPapers.find((p) => p.id === paperId);
+    const updatedPaper = target ? { ...target, collection } : null;
+
     setPapers((prev) => prev.map((p) => (p.id === paperId ? { ...p, collection } : p)));
     setSavedPaperIds((prev) => (prev.includes(paperId) ? prev : [...prev, paperId]));
+    if (updatedPaper) {
+      setLibraryPapers((prev) => {
+        const exists = prev.some((p) => p.id === paperId);
+        return exists
+          ? prev.map((p) => (p.id === paperId ? updatedPaper : p))
+          : [updatedPaper, ...prev];
+      });
+      if (user.isAuthenticated) {
+        void savePaperToLibrary(updatedPaper, collection).catch(() => {});
+      }
+    }
   };
 
   const handleRemoveSavedPaper = (paperId) => {
     setSavedPaperIds((prev) => prev.filter((id) => id !== paperId));
+    setLibraryPapers((prev) => prev.filter((p) => p.id !== paperId));
+    if (user.isAuthenticated) {
+      void removePaperFromLibrary(paperId).catch(() => {});
+    }
   };
 
   const handleSearchLiterature = async () => {
@@ -159,16 +276,8 @@ export default function App() {
     setSearching(true);
     setSearchError(null);
     try {
-      const res = await fetch('/api/research/search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(inquiry),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Could not retrieve academic literature.');
-      }
-      if (Array.isArray(data.papers) && data.papers.length > 0) {
+      const data = await searchResearch(inquiry);
+      if (Array.isArray(data?.papers) && data.papers.length > 0) {
         setPapers(data.papers);
         setTotalEstimated(Number(data.totalEstimated) || data.papers.length);
         setSelectedPaperIds(data.papers.slice(0, 2).map((p) => p.id));
@@ -192,19 +301,12 @@ export default function App() {
     setComparing(true);
     setCompareError(null);
     try {
-      const res = await fetch('/api/research/compare', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic: inquiry.topic, papers: targetPapers }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to synthesize paper comparison.');
-      }
+      const data = await compareResearchPapers({ topic: inquiry.topic, papers: targetPapers });
       setComparison({
         keySimilarities: data.keySimilarities,
         keyDifferences: data.keyDifferences,
         rows: data.rows,
+        rawComparison: data.rawComparison,
         paperIds: targetPapers.map((p) => p.id),
         generatedAt: new Date().toISOString(),
       });
@@ -233,38 +335,31 @@ export default function App() {
     setReportError(null);
     setActiveView('reports');
     try {
-      const res = await fetch('/api/research/report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          topic: inquiry.topic,
-          questions: inquiry.questions,
-          papers: targetPapers,
-          comparison,
-          citationStyle: user.defaultCitationStyle,
-        }),
+      const data = await generateResearchReport({
+        topic: inquiry.topic,
+        questions: inquiry.questions,
+        papers: targetPapers,
+        comparison,
+        citationStyle: user.defaultCitationStyle,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to generate comprehensive report.');
-      }
       const todayLabel = new Date().toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
       });
       setReport({
-        id: `report-${Date.now()}`,
+        id: data.recordId ? `report-${data.recordId}` : `report-${Date.now()}`,
+        recordId: data.recordId ?? null,
         title: data.title || `${inquiry.topic}: Methodology & Benchmark Synthesis`,
         paperIds: targetPapers.map((p) => p.id),
         generatedDate: todayLabel,
-        lastSavedLabel: 'DRAFT • JUST GENERATED',
+        lastSavedLabel: data.recordId ? 'SAVED IN WORKSPACE' : 'DRAFT • JUST GENERATED',
         updatedAt: new Date().toISOString(),
-        status: 'DRAFT',
-        saved: false,
+        status: data.recordId ? 'SAVED' : 'DRAFT',
+        saved: Boolean(data.recordId),
         introduction: data.introduction || '',
         paperOverviews: (data.paperOverviews || []).map((ov, idx) => ({
-          paperId: targetPapers[idx]?.id || `paper-${idx}`,
+          paperId: ov.paperId || targetPapers[idx]?.id || `paper-${idx}`,
           citation: ov.citation,
           shortTitle: ov.shortTitle,
           blurb: ov.blurb,
@@ -273,6 +368,8 @@ export default function App() {
         keyFindings: data.keyFindings || [],
         challenges: data.challenges || '',
         futureDirections: data.futureDirections || [],
+        markdown: data.markdown || '',
+        references: data.references || [],
         sections: [
           { id: 'sec-1', title: '1. Introduction', paragraphs: [data.introduction || ''] },
           {
@@ -311,6 +408,31 @@ export default function App() {
     }
   };
 
+  const handleUpdateReport = (nextReport) => {
+    setReport(nextReport);
+    if (!user.isAuthenticated || !nextReport) return;
+
+    const payload = {
+      topic: inquiry.topic || '',
+      title: nextReport.title || 'Research Report',
+      report_data: nextReport,
+      markdown: nextReport.markdown || '',
+      saved: Boolean(nextReport.saved),
+    };
+
+    if (nextReport.recordId) {
+      void updateSavedReportRecord(nextReport.recordId, payload).catch(() => {});
+    } else if (nextReport.saved) {
+      void createSavedReportRecord(payload)
+        .then((created) => {
+          if (created?.id) {
+            setReport((prev) => (prev ? { ...prev, recordId: created.id } : prev));
+          }
+        })
+        .catch(() => {});
+    }
+  };
+
   const runAnalysis = async (paper) => {
     setAnalysisPaper(paper);
     setActiveView('analysis');
@@ -322,15 +444,7 @@ export default function App() {
     setAnalysisLoading(true);
     setAnalysisError(null);
     try {
-      const res = await fetch('/api/research/analyze', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ paper }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to analyze paper.');
-      }
+      const data = await analyzeResearchPaper(paper);
       setAnalysisCache((prev) => ({ ...prev, [paper.id]: data }));
     } catch (err) {
       setAnalysisError(
@@ -366,6 +480,8 @@ export default function App() {
       defaultExportFormat: prev.defaultExportFormat,
       autoSaveDrafts: prev.autoSaveDrafts,
     }));
+    setLibraryPapers([]);
+    setSavedPaperIds([]);
   };
 
   const handleResetWorkspace = () => {
@@ -375,6 +491,7 @@ export default function App() {
     setTotalEstimated(0);
     setSelectedPaperIds([]);
     setSavedPaperIds([]);
+    setLibraryPapers([]);
     setActivePaperId(null);
     setGroundedSources([]);
     setComparison(null);
@@ -525,7 +642,7 @@ export default function App() {
             citedPapers={citedPapers}
             generatingReport={generatingReport}
             reportError={reportError}
-            onUpdateReport={setReport}
+            onUpdateReport={handleUpdateReport}
             onRegenerateReport={() => void handleGenerateReport()}
             onNavigate={setActiveView}
             onQuickSearch={(query) => {
